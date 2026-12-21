@@ -1,319 +1,2413 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-    <meta http-equiv="Pragma" content="no-cache" />
-    <meta http-equiv="Expires" content="0" />
-    <title>Cookie check</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-    <style>
-      :root {
-        color-scheme: light dark;
-      }
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#e6e7ee" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Katalog" />
+    <meta name="description" content="Kurasi produk pilihan Shopee dengan pencarian, filter kategori, upload banner header, dan panel admin terhubung Google Spreadsheet." />
+  <meta property="og:title" content="Katalog Pilihan | Kurasi Produk Shopee" />
+  <meta property="og:description" content="Kurasi produk pilihan Shopee dengan pencarian, filter kategori, upload banner header, dan panel admin terhubung Google Spreadsheet." />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23e6e7ee'/%3E%3Cpath d='M176 208v-32a80 80 0 0 1 160 0v32M128 208h256l-24 192H152L128 208z' fill='none' stroke='%23d94826' stroke-width='32' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <title>Katalog Pilihan | Kurasi Produk Shopee</title>
+  <style>
+    /* =====================================================================
+     * ZERO-CDN LOCAL STYLESHEET (NEUMORPHISM / SOFT UI)
+     * Bekerja 100% lokal & offline via file:// tanpa internet atau server
+     * ===================================================================== */
+    :root {
+      --bg: #e6e7ee;
+      --shadow-light: #ffffff;
+      --shadow-dark: #c8cbd5;
+      --text-main: #31344b;
+      --text-muted: #585e78;
+      --accent: #d94826;
+      --accent-hover: #bf3b1d;
+      --danger: #b91c1c;
+      --success: #047857;
+      --info: #0369a1;
+      --border-soft: rgba(0, 0, 0, 0.06);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
 
-      body {
-        font-family: 'Inter', Helvetica, Arial, sans-serif;
-        background: light-dark(#F8F8F7, #191919);
-        color: light-dark(#1f1f1f, #e3e3e3);
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        box-sizing: border-box;
-        min-height: 100vh;
-        margin: 0;
-        padding: 20px;
-        text-align: center;
-      }
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
-      .container {
-        background: light-dark(#FFFFFF, #1F1F1F);
-        padding: 32px;
-        border-radius: 16px;
-        border: 1px solid light-dark(#E2E3E4, #3E3E3E);
-        max-width: min(80%, 500px);
-        width: 100%;
-        color: light-dark(#2B2D31, #D4D4D4);
-      }
+    html {
+      font-family: var(--font-sans);
+      background-color: var(--bg);
+      color: var(--text-main);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
 
-      h1 {
-        font-size: 20px;
-        font-weight: 500;
-        margin-top: 1rem;
-        margin-bottom: 1rem;
-        color: light-dark(#2B2D31, #D4D4D4);
-      }
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background-color: var(--bg);
+      color: var(--text-main);
+      line-height: 1.5;
+      -webkit-tap-highlight-color: transparent;
+    }
 
-      p {
-        font-size: 14px;
-        color: light-dark(#2B2D31, #D4D4D4);
-        line-height: 21px;
-        margin: 0 0 1.5rem 0;
-      }
+    img, svg { display: block; max-width: 100%; }
+    button, input, textarea { font-family: inherit; color: inherit; }
+    a { text-decoration: none; color: inherit; }
 
-      .icon {
-        margin-bottom: 1rem;
-        line-height: 0;
-      }
+    .hidden { display: none !important; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .font-mono { font-family: var(--font-mono); }
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+    }
 
-      .button-container {
-        display: flex;
-        justify-content: flex-end;
-        gap: 10px;
-        margin-top: 2rem;
-      }
+    /* Soft UI Surfaces */
+    .neu-raised {
+      background: var(--bg);
+      box-shadow: 7px 7px 14px var(--shadow-dark), -7px -7px 14px var(--shadow-light);
+    }
+    .neu-raised-sm {
+      background: var(--bg);
+      box-shadow: 4px 4px 8px var(--shadow-dark), -4px -4px 8px var(--shadow-light);
+    }
+    .neu-inset {
+      background: var(--bg);
+      box-shadow: inset 4px 4px 8px var(--shadow-dark), inset -4px -4px 8px var(--shadow-light);
+    }
+    .neu-inset-sm {
+      background: var(--bg);
+      box-shadow: inset 2.5px 2.5px 5px var(--shadow-dark), inset -2.5px -2.5px 5px var(--shadow-light);
+    }
 
-      button {
-        background-color: light-dark(#fff, #323232);
-        color: light-dark(#2B2D31, #FCFCFC);
-        border: 1px solid light-dark(#E2E3E4, #3E3E3E);
-        border-radius: 12px;
-        padding: 8px 12px;
-        font-size: 14px;
-        line-height: 21px;
-        cursor: pointer;
-        transition: background-color 0.2s;
-        font-weight: 400;
-        font-family: 'Inter', Helvetica, Arial, sans-serif;
-        width: 100%;
-      }
+    /* Buttons */
+    .neu-btn {
+      background: var(--bg);
+      border: 0;
+      box-shadow: 4px 4px 9px var(--shadow-dark), -4px -4px 9px var(--shadow-light);
+      cursor: pointer;
+      transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease, color 0.18s ease;
+    }
+    .neu-btn:hover {
+      box-shadow: 5px 5px 11px var(--shadow-dark), -5px -5px 11px var(--shadow-light);
+      transform: translateY(-1px);
+    }
+    .neu-btn:active {
+      box-shadow: inset 3px 3px 6px var(--shadow-dark), inset -3px -3px 6px var(--shadow-light);
+      transform: translateY(0) scale(0.98);
+    }
+    .neu-btn:disabled { opacity: 0.65; cursor: not-allowed; transform: none; }
 
-      button:hover {
-        background-color: light-dark(#EAEAEB, #424242);
-      }
+    .neu-btn-accent {
+      background: linear-gradient(145deg, #e5502c, #c94020);
+      color: #ffffff;
+      border: 0;
+      box-shadow: 4px 4px 10px var(--shadow-dark), -3px -3px 8px var(--shadow-light);
+      cursor: pointer;
+      transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease, filter 0.18s ease;
+    }
+    .neu-btn-accent:hover {
+      filter: brightness(1.04);
+      transform: translateY(-1px);
+      box-shadow: 5px 5px 12px #bec1cc, -4px -4px 10px var(--shadow-light);
+    }
+    .neu-btn-accent:active {
+      transform: translateY(0) scale(0.98);
+      box-shadow: inset 2px 2px 5px rgba(0, 0, 0, 0.25);
+    }
+    .neu-btn-accent:disabled { opacity: 0.7; cursor: not-allowed; transform: none; }
 
-      .hidden {
-        display: none;
-      }
+    button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visible {
+      outline: 2px solid rgba(217, 72, 38, 0.45);
+      outline-offset: 2px;
+    }
 
-      /* Loading Spinner Animation */
-      .spinner {
-        margin: 0 auto 1.5rem auto;
-        width: 40px;
-        height: 40px;
-        border: 4px solid light-dark(#f0f0f0, #262626);
-        border-top: 4px solid light-dark(#076eff, #87a9ff); /* Blue color */
-        border-radius: 50%;
-        animation: spin 1s linear infinite;
-      }
+    /* Container */
+    .container {
+      width: 100%;
+      max-width: 1152px;
+      margin: 0 auto;
+      padding-left: 16px;
+      padding-right: 16px;
+    }
 
-      .logo {
-        border-radius: 10px;
-        display: block;
-        margin: 0 auto 2rem auto;
-      }
+    /* Header */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(230, 231, 238, 0.92);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-soft);
+    }
+    .header-inner {
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      background: transparent;
+      border: 0;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      border-radius: 12px;
+    }
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+    .brand-title {
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: -0.01em;
+      color: var(--text-main);
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .header-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      padding: 8px 14px;
+      border-radius: 12px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .header-btn:hover { color: var(--text-main); }
+    .header-btn.accent-icon svg { color: var(--accent); }
+    .header-btn-label { display: none; }
 
-      .logo.hidden {
-        display: none;
-      }
+    /* Main Layout */
+    main {
+      flex: 1;
+      padding-top: 32px;
+      padding-bottom: 32px;
+    }
 
-      @keyframes spin {
-        0% {
-          transform: rotate(0deg);
-        }
-        100% {
-          transform: rotate(360deg);
-        }
-      }
-    </style>
-  </head>
-  <body>
-    <div class="container">
-      <img
-        class="logo"
-        src="https://www.gstatic.com/images/branding/productlogos/ai_studio/v1/web-512dp/logo_ai_studio_color_1x_web_512dp.png"
-        alt="AI Studio Logo"
-        width="256"
-        height="256"
-      />
-      <div class="spinner"></div>
-      <div id="error-ui" class="hidden">
-        <div class="icon">
-          <svg
-            version="1.1"
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 24 24"
-            width="48px"
-            height="48px"
-            fill="#D73A49"
-          >
-            <path
-              d="M12,2C6.486,2,2,6.486,2,12s4.486,10,10,10s10-4.486,10-10S17.514,2,12,2z M13,17h-2v-2h2V17z M13,13h-2V7h2V13z"
-            />
+    /* Banner */
+    .banner-section { margin-bottom: 32px; }
+    .banner-frame {
+      position: relative;
+      width: 100%;
+      height: 176px;
+      border-radius: 24px;
+      padding: 8px;
+      overflow: hidden;
+    }
+    .banner-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 16px;
+      transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .banner-frame:hover .banner-img { transform: scale(1.02); }
+    .banner-controls {
+      position: absolute;
+      bottom: 16px;
+      right: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .banner-upload-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-main);
+      white-space: nowrap;
+      opacity: 0.96;
+    }
+    .banner-upload-btn:hover { opacity: 1; }
+    .banner-icon-btn {
+      padding: 8px;
+      border-radius: 12px;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .banner-icon-btn:hover { color: var(--text-main); }
+
+    /* Search & Categories */
+    .filters-section { margin-bottom: 36px; }
+    .search-wrap {
+      max-width: 448px;
+      margin: 0 auto 20px;
+      position: relative;
+    }
+    .search-icon {
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+    .search-input {
+      width: 100%;
+      padding: 12px 40px 12px 44px;
+      border: 0;
+      border-radius: 16px;
+      font-size: 14px;
+      color: var(--text-main);
+      outline: none;
+    }
+    .search-input::placeholder { color: rgba(88, 94, 120, 0.78); }
+    .search-clear {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: 0;
+      background: transparent;
+      padding: 4px;
+      border-radius: 8px;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+    .search-clear:hover { color: var(--text-main); }
+
+    .category-bar {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 12px;
+      overflow-x: auto;
+      padding: 8px 4px;
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .category-bar::-webkit-scrollbar { display: none; }
+    .cat-btn {
+      padding: 8px 16px;
+      border-radius: 12px;
+      border: 0;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+      cursor: pointer;
+      color: var(--text-muted);
+    }
+    .cat-btn:hover { color: var(--text-main); }
+    .cat-btn.active { color: var(--accent); }
+
+    /* Status Bar */
+    .status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-bottom: 20px;
+      padding: 0 4px;
+      gap: 12px;
+    }
+    .link-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 0;
+      background: transparent;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .link-btn:hover { color: var(--text-main); }
+    .link-accent { color: var(--accent); }
+    .link-accent:hover { text-decoration: underline; color: var(--accent-hover); }
+
+    /* Product Grid */
+    .product-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+    .product-card {
+      border-radius: 24px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      opacity: 0;
+      animation: fadeSlideUp 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s ease;
+    }
+    .product-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 10px 10px 20px #c1c4cf, -10px -10px 20px #ffffff;
+    }
+    .card-img-frame {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      border-radius: 16px;
+      overflow: hidden;
+      padding: 6px;
+      margin-bottom: 16px;
+    }
+    .card-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 12px;
+      transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .product-card:hover .card-img { transform: scale(1.04); }
+    .card-body {
+      padding: 0 4px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+    .card-category {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+    .card-title {
+      font-size: 15px;
+      font-weight: 600;
+      line-height: 1.35;
+      color: var(--text-main);
+      margin-bottom: 6px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .card-desc {
+      font-size: 12px;
+      line-height: 1.6;
+      color: var(--text-muted);
+      margin-bottom: 20px;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .card-cta {
+      margin-top: auto;
+      width: 100%;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+
+    /* Skeleton */
+    .skel-box {
+      background: linear-gradient(90deg, #dde0e9 25%, #eceef5 50%, #dde0e9 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.4s infinite linear;
+      border-radius: 8px;
+    }
+    .skel-card { border-radius: 24px; padding: 16px; display: flex; flex-direction: column; }
+    .skel-img { aspect-ratio: 1 / 1; border-radius: 16px; margin-bottom: 16px; }
+    .skel-line { height: 14px; margin-bottom: 8px; }
+    .skel-btn { height: 42px; border-radius: 12px; margin-top: 12px; }
+
+    /* Empty & Load More */
+    .empty-state {
+      text-align: center;
+      padding: 64px 16px;
+    }
+    .empty-icon {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 16px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: rgba(88, 94, 120, 0.72);
+    }
+    .empty-title { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+    .empty-desc { font-size: 13px; color: var(--text-muted); margin-bottom: 20px; }
+    .empty-btn { padding: 10px 20px; border-radius: 12px; font-size: 12px; font-weight: 600; color: var(--text-main); }
+
+    .load-more-wrap { margin-top: 48px; text-align: center; }
+    .load-more-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 28px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    /* Footer */
+    footer {
+      margin-top: 48px;
+      border-top: 1px solid var(--border-soft);
+    }
+    .footer-inner {
+      padding-top: 24px;
+      padding-bottom: 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(49, 52, 75, 0.35);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.z-admin { z-index: 50; padding: 12px; }
+    .modal-card {
+      width: 100%;
+      max-width: 384px;
+      border-radius: 24px;
+      padding: 24px;
+    }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .modal-title { font-size: 18px; font-weight: 700; line-height: 1.25; }
+    .modal-subtitle { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+    .icon-close-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+    .icon-close-btn:hover { color: var(--text-main); }
+
+    /* Forms */
+    .field { margin-bottom: 14px; }
+    .field-label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 6px; color: var(--text-main); }
+    .field-input, .field-textarea {
+      width: 100%;
+      border: 0;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 14px;
+      color: var(--text-main);
+      outline: none;
+    }
+    .field-input::placeholder, .field-textarea::placeholder { color: rgba(88, 94, 120, 0.65); }
+    .field-textarea { resize: none; }
+    .pass-wrap { position: relative; }
+    .pass-wrap .field-input { padding-right: 44px; }
+    .pass-toggle {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: 0;
+      background: transparent;
+      padding: 6px;
+      border-radius: 8px;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+    .pass-toggle:hover { color: var(--text-main); }
+    .btn-block { width: 100%; padding: 11px 16px; border-radius: 12px; font-size: 14px; font-weight: 600; }
+    .error-text { font-size: 12px; font-weight: 500; color: var(--danger); line-height: 1.5; }
+    .helper-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .recovery-btn { padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 600; color: var(--text-main); }
+    .subtle-link {
+      display: block;
+      width: 100%;
+      margin-top: 12px;
+      border: 0;
+      background: transparent;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+    .subtle-link:hover { color: var(--text-main); }
+
+    /* Admin Panel */
+    .admin-shell {
+      width: 100%;
+      max-width: 1024px;
+      max-height: 92vh;
+      border-radius: 24px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .admin-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .admin-brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .admin-brand-icon {
+      width: 36px; height: 36px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      color: var(--accent); flex-shrink: 0;
+    }
+    .admin-header-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .logout-btn { padding: 8px 14px; border-radius: 12px; font-size: 12px; font-weight: 600; color: var(--danger); }
+
+    .admin-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+    .admin-card { border-radius: 16px; padding: 18px; }
+    .admin-card-head {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .admin-card-title { font-size: 14px; font-weight: 700; color: var(--text-main); }
+    .admin-card-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+    .status-tag { font-size: 12px; font-weight: 600; white-space: nowrap; }
+    .status-local { color: var(--text-muted); }
+    .status-webapp { color: var(--info); }
+    .status-gas { color: var(--success); }
+
+    .url-row { display: flex; flex-direction: column; gap: 10px; }
+    .url-actions { display: flex; flex-wrap: wrap; gap: 8px; flex-shrink: 0; }
+    .sm-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      color: var(--text-main);
+    }
+    .sm-btn-danger:hover { color: var(--danger); }
+
+    .conn-info { margin-top: 10px; font-size: 12px; font-weight: 600; color: var(--text-main); }
+    .gas-divider { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border-soft); }
+    .gas-guide { margin-top: 12px; display: flex; flex-direction: column; gap: 12px; }
+    .gas-steps { font-size: 12px; color: var(--text-muted); padding-left: 18px; line-height: 1.65; }
+    .gas-note { font-size: 12px; color: var(--text-muted); line-height: 1.6; }
+    .gas-code-box { border-radius: 12px; padding: 12px; }
+    .gas-code-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+    .gas-code-pre {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      line-height: 1.55;
+      color: var(--text-main);
+      overflow-x: auto;
+      max-height: 220px;
+      overflow-y: auto;
+      white-space: pre;
+    }
+
+    .img-preview-box {
+      margin-top: 10px;
+      height: 128px;
+      border-radius: 12px;
+      padding: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .img-preview-box img { width: 100%; height: 100%; object-fit: cover; border-radius: 8px; }
+    .img-preview-text { font-size: 12px; color: var(--text-muted); }
+
+    .list-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .admin-list { display: flex; flex-direction: column; gap: 12px; overflow-y: auto; max-height: 55vh; padding-right: 4px; }
+    .admin-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      border-radius: 16px;
+    }
+    .admin-item-img { width: 48px; height: 48px; border-radius: 12px; object-fit: cover; flex-shrink: 0; }
+    .admin-item-info { flex: 1; min-width: 0; }
+    .admin-item-cat { font-size: 12px; font-weight: 600; color: var(--accent); display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .admin-item-title { font-size: 13px; font-weight: 600; color: var(--text-main); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .admin-item-url { font-size: 12px; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .admin-item-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .row-icon-btn { padding: 8px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; color: var(--text-main); }
+    .row-icon-btn.danger { color: var(--danger); }
+    .row-confirm-btn { padding: 8px 10px; border-radius: 8px; font-size: 12px; font-weight: 600; color: var(--danger); }
+    .empty-list-msg { font-size: 12px; color: var(--text-muted); text-align: center; padding: 32px 12px; line-height: 1.6; }
+    .empty-list-msg.err { color: var(--danger); }
+
+    /* Toast & Offline */
+    .toast-wrap {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 60;
+      pointer-events: none;
+      transform: translateY(24px);
+      opacity: 0;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+    .toast-wrap.show { transform: translateY(0); opacity: 1; }
+    .toast-body {
+      padding: 12px 16px;
+      border-radius: 16px;
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      max-width: 340px;
+    }
+    .toast-body.success { color: var(--success); }
+    .toast-body.error { color: var(--danger); }
+
+    .offline-banner {
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      z-index: 50;
+      padding: 10px 16px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid rgba(217, 119, 6, 0.35);
+    }
+
+    /* Animations */
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes shimmer {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    .spin { animation: spin 0.9s linear infinite; }
+
+    /* Responsive Breakpoints */
+    @media (min-width: 640px) {
+      .container { padding-left: 24px; padding-right: 24px; }
+      .brand-title { font-size: 18px; }
+      .header-btn-label { display: inline; }
+      main { padding-top: 40px; padding-bottom: 40px; }
+      .banner-frame { height: 256px; }
+      .category-bar { justify-content: center; }
+      .product-grid { grid-template-columns: repeat(2, 1fr); gap: 28px; }
+      .footer-inner { flex-direction: row; text-align: left; }
+      .modal-backdrop.z-admin { padding: 24px; }
+      .admin-body { padding: 24px; gap: 24px; }
+      .admin-card-head { flex-direction: row; align-items: center; }
+      .url-row { flex-direction: row; align-items: center; }
+      .card-cta { font-size: 14px; }
+      .admin-item-title { font-size: 14px; }
+    }
+
+    @media (min-width: 1024px) {
+      .banner-frame { height: 288px; }
+      .product-grid { grid-template-columns: repeat(3, 1fr); }
+      .admin-body { grid-template-columns: repeat(12, 1fr); }
+      .col-span-12 { grid-column: span 12; }
+      .col-span-5 { grid-column: span 5; align-self: start; }
+      .col-span-7 { grid-column: span 7; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .product-card { animation: none; opacity: 1; }
+      .product-card, .neu-btn, .neu-btn-accent, .card-img, .banner-img { transition: none; }
+      .skel-box, .spin { animation: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <button type="button" class="brand-btn" onclick="resetFilters()">
+        <span class="brand-icon neu-raised-sm">
+          <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path>
           </svg>
+        </span>
+        <span class="brand-title">Katalog Pilihan</span>
+      </button>
+
+      <div class="header-actions">
+        <button id="pwaInstallBtn" type="button" onclick="handleInstallClick()" class="hidden neu-btn header-btn accent-icon">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+          </svg>
+          <span>Install</span>
+        </button>
+
+        <button type="button" onclick="openAdminOrLogin()" title="Panel Admin" class="neu-btn header-btn">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+          </svg>
+          <span class="header-btn-label">Admin</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- KONTEN UTAMA -->
+  <main class="container">
+
+    <!-- Banner Header + Upload -->
+    <section class="banner-section">
+      <div class="banner-frame neu-raised">
+        <img id="headerBannerImg" class="banner-img" src="" alt="Header Katalog Pilihan" />
+        <input type="file" id="headerBannerInput" accept="image/*" class="hidden" onchange="handleHeaderUpload(event)" />
+        <div class="banner-controls">
+          <button id="resetHeaderBtn" type="button" onclick="handleResetHeader()" title="Kembalikan banner default" class="hidden neu-btn banner-icon-btn">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 12a9 9 0 109-9 9.75 9.75 0 00-6.74 2.74L3 8"></path>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 3v5h5"></path>
+            </svg>
+          </button>
+          <button type="button" onclick="document.getElementById('headerBannerInput').click()" title="Upload gambar header" class="neu-btn banner-upload-btn">
+            <svg width="16" height="16" fill="none" stroke="#d94826" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+            </svg>
+            <span>Upload Header</span>
+          </button>
         </div>
-        <div id="stepOne" class="text-container">
-          <h1>Action required to load your app</h1>
-          <p>
-            It looks like your browser is blocking a required security cookie, which is common on
-            older versions of iOS and Safari.
-          </p>
-          <div class="button-container">
-            <button id="authInSeparateWindowButton" onclick="redirectToReturnUrl(true)">Authenticate in new window</button>
+      </div>
+    </section>
+
+    <!-- Pencarian & Filter Kategori -->
+    <section class="filters-section">
+      <div class="search-wrap">
+        <svg class="search-icon" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"></path>
+        </svg>
+        <input id="searchInput" type="text" class="search-input neu-inset" placeholder="Cari nama atau deskripsi produk..." aria-label="Cari produk" oninput="handleSearchInput(this.value)" />
+        <button id="clearSearchBtn" type="button" class="hidden search-clear" aria-label="Hapus pencarian" onclick="clearSearch()">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+
+      <div id="categoryContainer" class="category-bar" role="tablist" aria-label="Filter kategori produk"></div>
+    </section>
+
+    <!-- Status Bar -->
+    <div id="statusBar" class="hidden status-bar tabular-nums">
+      <span id="productCountText">Menampilkan produk</span>
+      <button id="sheetRefreshBtn" type="button" class="hidden link-btn" onclick="refreshFromSource()">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+        </svg>
+        <span>Muat ulang</span>
+      </button>
+    </div>
+
+    <!-- Grid Katalog Produk -->
+    <section id="productGrid" class="product-grid" aria-label="Daftar produk"></section>
+
+    <!-- Empty State -->
+    <div id="emptyState" class="hidden empty-state">
+      <div class="empty-icon neu-inset">
+        <svg width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"></path>
+        </svg>
+      </div>
+      <h3 id="emptyTitle" class="empty-title">Produk tidak ditemukan</h3>
+      <p id="emptyDesc" class="empty-desc">Coba kata kunci lain atau tampilkan semua kategori.</p>
+      <button id="emptyBtn" type="button" onclick="resetFilters()" class="neu-btn empty-btn">Reset Filter</button>
+    </div>
+
+    <!-- Load More -->
+    <div id="loadMoreWrapper" class="hidden load-more-wrap">
+      <button id="loadMoreBtn" type="button" onclick="loadMoreProducts()" class="neu-btn load-more-btn">
+        <span id="loadMoreText">Muat Lebih Banyak</span>
+        <svg id="loadMoreSpinner" class="hidden spin" width="16" height="16" fill="none" viewBox="0 0 24 24">
+          <circle opacity="0.25" cx="12" cy="12" r="10" stroke="#d94826" stroke-width="4"></circle>
+          <path opacity="0.85" fill="#d94826" d="M4 12a8 8 0 018-8v8H4z"></path>
+        </svg>
+      </button>
+    </div>
+  </main>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="container footer-inner">
+      <p>© <span id="yearNow" class="tabular-nums"></span> Katalog Pilihan. Sebagian tautan merupakan tautan afiliasi Shopee.</p>
+      <button type="button" class="link-btn" onclick="openAdminOrLogin()">Kelola Katalog (Admin)</button>
+    </div>
+  </footer>
+
+  <!-- OFFLINE INDICATOR -->
+  <div id="offlineIndicator" role="status" class="hidden offline-banner neu-raised">
+    <svg width="16" height="16" fill="none" stroke="#d97706" stroke-width="2" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M18.364 5.636a9 9 0 010 12.728M5.636 5.636a9 9 0 000 12.728M8.464 8.464a5 5 0 010 7.072M15.536 8.464a5 5 0 010 7.072M12 12h.01M3 3l18 18"></path>
+    </svg>
+    <span>Mode Offline — Menampilkan data tersimpan</span>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="toast-wrap" aria-live="polite">
+    <div id="toastBody" class="toast-body neu-raised">
+      <span id="toastIcon"></span>
+      <span id="toastMsg">Notifikasi</span>
+    </div>
+  </div>
+
+  <!-- MODAL PANDUAN IOS -->
+  <div id="iosGuideModal" class="hidden modal-backdrop" onclick="closeIOSGuide()">
+    <div class="modal-card neu-raised" onclick="event.stopPropagation()">
+      <div class="modal-head">
+        <h3 class="modal-title" style="font-size:16px">Install di iPhone / iPad</h3>
+        <button type="button" class="neu-btn icon-close-btn" aria-label="Tutup panduan" onclick="closeIOSGuide()">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+      </div>
+      <ol class="gas-steps" style="font-size:14px; margin-bottom:20px;">
+        <li>Ketuk tombol <strong style="color:var(--text-main)">Share</strong> di bilah Safari.</li>
+        <li>Gulir ke bawah lalu pilih <strong style="color:var(--text-main)">Add to Home Screen</strong>.</li>
+      </ol>
+      <button type="button" class="neu-btn-accent btn-block" onclick="closeIOSGuide()">Mengerti</button>
+    </div>
+  </div>
+
+  <!-- MODAL LOGIN ADMIN -->
+  <div id="loginModal" class="hidden modal-backdrop" onclick="closeLoginModal()">
+    <div class="modal-card neu-raised" role="dialog" aria-modal="true" aria-labelledby="loginTitle" onclick="event.stopPropagation()">
+      <div class="modal-head">
+        <div>
+          <h2 id="loginTitle" class="modal-title">Login Admin</h2>
+          <p id="loginModeSubtitle" class="modal-subtitle">Mode Lokal · Default: admin / 1212</p>
+        </div>
+        <button type="button" class="neu-btn icon-close-btn" aria-label="Tutup modal login" onclick="closeLoginModal()">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+      </div>
+
+      <form onsubmit="submitLogin(event)">
+        <div class="field">
+          <label for="adminUser" class="field-label">Username</label>
+          <input id="adminUser" class="field-input neu-inset" type="text" required autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="username" placeholder="admin" />
+        </div>
+
+        <div class="field">
+          <label for="adminPass" class="field-label">Password</label>
+          <div class="pass-wrap">
+            <input id="adminPass" class="field-input neu-inset" type="password" required autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="current-password" placeholder="••••••••" />
+            <button type="button" class="pass-toggle" onclick="togglePasswordVisibility()" aria-label="Lihat atau sembunyikan password">
+              <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+              </svg>
+            </button>
           </div>
         </div>
-        <div id="stepTwo" class="text-container hidden">
-          <h1>Action required to load your app</h1>
-          <p>
-            It looks like your browser is blocking a required security cookie, which is common on
-            older versions of iOS and Safari.
-          </p>
-          <div class="button-container">
-            <button id="interactButton" onclick="redirectToReturnUrl(false)">Close and continue</button>
+
+        <div id="loginErrorBox" class="hidden" style="margin-bottom:14px;">
+          <p id="loginErrorText" class="error-text" role="alert"></p>
+          <div id="loginRecoveryActions" class="hidden helper-row">
+            <button type="button" class="neu-btn recovery-btn" onclick="openPanelLocalFallback()">Buka Panel (Perbaiki URL)</button>
+            <button type="button" class="link-btn link-accent" onclick="resetUrlFromLogin()">Reset ke Mode Lokal</button>
           </div>
         </div>
-        <div id="stepThree" class="text-container hidden">
-          <h1>Almost there!</h1>
-          <p>
-            Grant permission for the required security cookie below.
-          </p>
-          <div class="button-container">
-            <button id="grantPermissionButton" onclick="grantStorageAccess()">Grant permission</button>
+
+        <button id="loginSubmitBtn" type="submit" class="neu-btn-accent btn-block">Masuk ke Dashboard</button>
+
+        <button id="loginBackToLocalBtn" type="button" class="hidden subtle-link" onclick="resetUrlFromLogin()">
+          Kendala URL Web App? Kembali ke Mode Lokal
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL PANEL ADMIN -->
+  <div id="adminModal" class="hidden modal-backdrop z-admin" onclick="closeAdminPanel()">
+    <div class="admin-shell neu-raised" role="dialog" aria-modal="true" aria-labelledby="adminPanelTitle" onclick="event.stopPropagation()">
+
+      <div class="admin-header">
+        <div class="admin-brand">
+          <div class="admin-brand-icon neu-inset-sm">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path>
+            </svg>
+          </div>
+          <div style="min-width:0">
+            <h2 id="adminPanelTitle" class="modal-title" style="font-size:16px">Panel Kelola Katalog</h2>
+            <p class="modal-subtitle">Versi Lokal Offline · Opsional terhubung ke Google Sheet</p>
+          </div>
+        </div>
+        <div class="admin-header-actions">
+          <button type="button" class="neu-btn logout-btn" onclick="adminDoLogout()">Keluar</button>
+          <button type="button" class="neu-btn icon-close-btn" aria-label="Tutup panel admin" onclick="closeAdminPanel()">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="admin-body">
+        <!-- Pengaturan Tautan Web App -->
+        <div class="admin-card neu-raised-sm col-span-12">
+          <div class="admin-card-head">
+            <div>
+              <h3 class="admin-card-title">Pengaturan Tautan Web App</h3>
+              <p class="admin-card-sub">Kosongkan untuk tetap memakai penyimpanan lokal offline, atau tempel URL Google Apps Script untuk sinkronisasi ke Sheet.</p>
+            </div>
+            <span id="connectionStatusLabel" class="status-tag status-local">Mode Penyimpanan Lokal</span>
+          </div>
+
+          <div class="url-row">
+            <input type="url" id="webAppUrlInput" class="field-input neu-inset-sm" style="flex:1" placeholder="https://script.google.com/macros/s/XXXXXXXX/exec" />
+            <div class="url-actions">
+              <button type="button" class="neu-btn-accent sm-btn" style="color:#fff" onclick="saveWebAppUrlSetting()">Simpan URL</button>
+              <button id="testConnBtn" type="button" class="neu-btn sm-btn" onclick="testWebAppConnection()">
+                <svg width="14" height="14" fill="none" stroke="#d94826" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                </svg>
+                <span id="testConnText">Tes Koneksi</span>
+              </button>
+              <button type="button" class="neu-btn sm-btn" onclick="copyWebAppUrl()">Salin</button>
+              <button type="button" class="neu-btn sm-btn sm-btn-danger" onclick="clearWebAppUrlSetting()">Reset</button>
+            </div>
+          </div>
+
+          <p id="connectionInfoText" class="hidden conn-info tabular-nums"></p>
+
+          <div class="gas-divider">
+            <button type="button" class="link-btn link-accent" onclick="toggleGasGuide()">
+              <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path>
+              </svg>
+              <span>Kode Google Apps Script (Code.gs) &amp; Panduan Pasang</span>
+            </button>
+
+            <div id="gasGuideBox" class="hidden gas-guide">
+              <ol class="gas-steps">
+                <li>Buat Google Spreadsheet baru lalu buka <strong>Extensions &gt; Apps Script</strong>.</li>
+                <li>Salin kode di bawah ke file <strong>Code.gs</strong>, simpan, lalu jalankan fungsi <strong>setupSheet</strong> sekali.</li>
+                <li>Klik <strong>Deploy &gt; New deployment</strong>, pilih <strong>Web app</strong>, Execute as: <strong>Me</strong>, Who has access: <strong>Anyone</strong>.</li>
+                <li>Tempel URL Web App (<span class="font-mono">.../exec</span>) di kolom atas lalu klik <strong>Simpan URL</strong>.</li>
+              </ol>
+              <p class="gas-note">
+                Urutan kolom sheet <strong>Produk</strong>: <span class="font-mono">ID | Judul | Deskripsi | Kategori | URL Gambar | URL Affiliate | Tanggal Input</span>. Baris baru yang ditambah langsung di Sheet otomatis tampil di web.
+              </p>
+              <div class="gas-code-box neu-inset">
+                <div class="gas-code-head">
+                  <span class="font-mono" style="font-size:12px; font-weight:600">Code.gs</span>
+                  <button type="button" class="neu-btn sm-btn" style="padding:6px 12px" onclick="copyGasCode()">
+                    <span id="copyGasBtnText">Salin Kode</span>
+                  </button>
+                </div>
+                <pre id="gasCodePreview" class="gas-code-pre"></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Form Tambah / Edit -->
+        <div class="admin-card neu-raised-sm col-span-5">
+          <div class="list-head">
+            <h3 id="formTitle" class="admin-card-title">Tambah Produk Baru</h3>
+            <button id="cancelEditBtn" type="button" class="hidden link-btn link-accent" onclick="resetAdminForm()">Batal Edit</button>
+          </div>
+
+          <form id="productForm" onsubmit="submitProductForm(event)">
+            <input type="hidden" id="prodId" />
+
+            <div class="field">
+              <label for="prodJudul" class="field-label">Judul Produk *</label>
+              <input id="prodJudul" class="field-input neu-inset-sm" type="text" required placeholder="Contoh: Lampu Meja LED Minimalis" />
+            </div>
+
+            <div class="field">
+              <label for="prodKategori" class="field-label">Kategori *</label>
+              <input id="prodKategori" class="field-input neu-inset-sm" list="kategoriSuggestions" required placeholder="Elektronik / Fashion / Rumah Tangga" />
+              <datalist id="kategoriSuggestions">
+                <option value="Elektronik"></option>
+                <option value="Fashion"></option>
+                <option value="Rumah Tangga"></option>
+                <option value="Kecantikan"></option>
+                <option value="Hobi &amp; Olahraga"></option>
+                <option value="Lainnya"></option>
+              </datalist>
+            </div>
+
+            <div class="field">
+              <label for="prodDeskripsi" class="field-label">Deskripsi Singkat</label>
+              <textarea id="prodDeskripsi" class="field-textarea neu-inset-sm" rows="3" placeholder="Keunggulan singkat produk..."></textarea>
+            </div>
+
+            <div class="field">
+              <label for="prodGambar" class="field-label">URL Gambar</label>
+              <input id="prodGambar" class="field-input neu-inset-sm" type="text" oninput="previewAdminImage(this.value)" placeholder="https://down-id.img.susercontent.com/..." />
+              <div class="img-preview-box neu-inset">
+                <img id="imgPreview" src="" alt="Preview produk" referrerpolicy="no-referrer" class="hidden" onerror="this.classList.add('hidden'); document.getElementById('imgPreviewText').classList.remove('hidden');" />
+                <span id="imgPreviewText" class="img-preview-text">Preview gambar akan tampil di sini</span>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="prodAffiliate" class="field-label">URL Affiliate Shopee *</label>
+              <input id="prodAffiliate" class="field-input neu-inset-sm" type="url" required placeholder="https://s.shopee.co.id/xxxxxx" />
+            </div>
+
+            <button id="saveProdBtn" type="submit" class="neu-btn-accent btn-block">Simpan Produk</button>
+          </form>
+        </div>
+
+        <!-- Daftar Produk -->
+        <div class="admin-card neu-raised-sm col-span-7" style="display:flex; flex-direction:column;">
+          <div class="list-head">
+            <h3 class="admin-card-title tabular-nums">Daftar Produk (<span id="adminTotalCount">0</span>)</h3>
+            <button type="button" class="neu-btn sm-btn" style="padding:6px 12px" onclick="fetchAdminProducts()">
+              <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+              </svg>
+              <span>Refresh</span>
+            </button>
+          </div>
+          <div id="adminProductList" class="admin-list">
+            <p class="empty-list-msg">Memuat data...</p>
           </div>
         </div>
       </div>
     </div>
-    <script>
-      const AUTH_FLOW_TEST_COOKIE_NAME = '__SECURE-aistudio_auth_flow_may_set_cookies';
-      const COOKIE_VALUE = 'true';
+  </div>
 
-      function getCookie(name) {
-        const cookies = document.cookie.split(';');
-        for (let i = 0; i < cookies.length; i++) {
-          let cookie = cookies[i].trim();
-          if (cookie.startsWith(name + '=')) {
-            return cookie.substring(name.length + 1);
-          }
+  <script>
+    /* =====================================================================
+     * ASET SVG INLINE MANDIRI (100% OFFLINE TANPA LINK EKSTERNAL)
+     * ===================================================================== */
+    const DEFAULT_BANNER_IMG = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(
+      `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 420' preserveAspectRatio='xMidYMid slice'>
+        <defs>
+          <linearGradient id='bg' x1='0' y1='0' x2='1' y2='1'>
+            <stop offset='0%' stop-color='#eceef5'/>
+            <stop offset='100%' stop-color='#d8dbe5'/>
+          </linearGradient>
+          <linearGradient id='accent' x1='0' y1='0' x2='1' y2='1'>
+            <stop offset='0%' stop-color='#e5502c'/>
+            <stop offset='100%' stop-color='#c94020'/>
+          </linearGradient>
+        </defs>
+        <rect width='1200' height='420' fill='url(#bg)'/>
+        <circle cx='1010' cy='100' r='160' fill='#ffffff' fill-opacity='0.45'/>
+        <circle cx='140' cy='340' r='130' fill='#ffffff' fill-opacity='0.35'/>
+        <g transform='translate(770, 85)'>
+          <rect x='0' y='0' width='290' height='250' rx='36' fill='#e6e7ee' stroke='#ffffff' stroke-width='3'/>
+          <rect x='28' y='28' width='234' height='118' rx='22' fill='url(#accent)' fill-opacity='0.14'/>
+          <path d='M120 74v-12a25 25 0 0 1 50 0v12M100 74h90l-8 66h-74l-8-66z' fill='none' stroke='#d94826' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/>
+          <rect x='34' y='170' width='146' height='16' rx='8' fill='#31344b' fill-opacity='0.22'/>
+          <rect x='34' y='198' width='96' height='12' rx='6' fill='#585e78' fill-opacity='0.22'/>
+        </g>
+        <g transform='translate(96, 128)'>
+          <text x='0' y='44' font-family='system-ui, -apple-system, sans-serif' font-size='54' font-weight='700' fill='#31344b' letter-spacing='-1.2'>Katalog Pilihan</text>
+          <text x='0' y='92' font-family='system-ui, -apple-system, sans-serif' font-size='22' font-weight='500' fill='#585e78'>Kurasi produk harian terfavorit langsung dari Shopee.</text>
+          <rect x='0' y='124' width='196' height='10' rx='5' fill='url(#accent)'/>
+        </g>
+      </svg>`
+    );
+
+    const LAMP_IMG = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(
+      `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 400'>
+        <rect width='400' height='400' fill='#e2e4ec'/>
+        <circle cx='200' cy='210' r='118' fill='#fff6dc' fill-opacity='0.55'/>
+        <ellipse cx='200' cy='312' rx='76' ry='14' fill='#c5c8d4'/>
+        <rect x='140' y='296' width='120' height='20' rx='10' fill='#c9a276'/>
+        <path d='M210 296L265 190L178 128' fill='none' stroke='#f7f4ec' stroke-width='14' stroke-linecap='round' stroke-linejoin='round'/>
+        <circle cx='265' cy='190' r='12' fill='#e6dfd0'/>
+        <rect x='118' y='100' width='84' height='36' rx='12' transform='rotate(-10 160 118)' fill='#f7f4ec' stroke='#ded9cc' stroke-width='2'/>
+        <ellipse cx='162' cy='135' rx='30' ry='7' transform='rotate(-10 162 135)' fill='#ffe69b'/>
+      </svg>`
+    );
+
+    const EARPHONE_IMG = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(
+      `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 400'>
+        <rect width='400' height='400' fill='#e2e4ec'/>
+        <ellipse cx='155' cy='292' rx='82' ry='16' fill='#c5c8d4'/>
+        <ellipse cx='286' cy='286' rx='66' ry='12' fill='#c5c8d4'/>
+        <rect x='76' y='170' width='158' height='118' rx='46' fill='#ffffff' stroke='#d3d6e2' stroke-width='3'/>
+        <rect x='92' y='124' width='126' height='62' rx='31' fill='#f4f5f9' stroke='#d3d6e2' stroke-width='3'/>
+        <ellipse cx='132' cy='158' rx='22' ry='14' fill='#e1e4ee'/>
+        <ellipse cx='178' cy='158' rx='22' ry='14' fill='#e1e4ee'/>
+        <circle cx='155' cy='228' r='4' fill='#28a745'/>
+        <circle cx='262' cy='256' r='28' fill='#ffffff' stroke='#d3d6e2' stroke-width='3'/>
+        <rect x='254' y='246' width='16' height='22' rx='8' fill='#e6e8f0'/>
+        <circle cx='316' cy='250' r='28' fill='#ffffff' stroke='#d3d6e2' stroke-width='3'/>
+        <rect x='308' y='240' width='16' height='22' rx='8' fill='#e6e8f0'/>
+      </svg>`
+    );
+
+    const FALLBACK_IMG = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(
+      `<svg xmlns='http://www.w3.org/2000/svg' width='400' height='400' viewBox='0 0 400 400'>
+        <rect fill='#dde0e9' width='400' height='400'/>
+        <text fill='#585e78' font-family='sans-serif' font-size='15' dy='8' font-weight='600' x='50%' y='50%' text-anchor='middle'>Gambar Tidak Tersedia</text>
+      </svg>`
+    );
+
+    /* =====================================================================
+     * TEMPLATE KODE GOOGLE APPS SCRIPT (Code.gs)
+     * ===================================================================== */
+    const GAS_CODE_TEMPLATE = `var SHEET_NAME = 'Produk';
+var HEADERS = ['ID', 'Judul', 'Deskripsi', 'Kategori', 'URL Gambar', 'URL Affiliate', 'Tanggal Input'];
+var TOKEN_TTL_SECONDS = 6 * 60 * 60;
+
+function setupSheet() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getSheetByName(SHEET_NAME);
+  if (!sheet) sheet = ss.insertSheet(SHEET_NAME);
+  var firstRow = sheet.getRange(1, 1, 1, HEADERS.length).getValues()[0];
+  var hasHeader = firstRow.some(function (c) { return String(c || '').trim() !== ''; });
+  if (!hasHeader) {
+    sheet.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]);
+    sheet.getRange(1, 1, 1, HEADERS.length).setFontWeight('bold');
+    sheet.setFrozenRows(1);
+  }
+  return sheet;
+}
+
+function getAdminCredentials_() {
+  var props = PropertiesService.getScriptProperties();
+  return {
+    user: props.getProperty('ADMIN_USER') || 'admin',
+    pass: props.getProperty('ADMIN_PASS') || '1212'
+  };
+}
+
+function isTokenValid_(token) {
+  if (!token) return false;
+  return CacheService.getScriptCache().get('ADMIN_TOKEN_' + String(token)) === '1';
+}
+
+function normalizeUrl_(value) {
+  var s = String(value || '').trim();
+  return (s.indexOf('http://') === 0 || s.indexOf('https://') === 0) ? s : '';
+}
+
+function readAllProductsFromSheet_() {
+  var sheet = setupSheet();
+  var lastRow = sheet.getLastRow();
+  if (lastRow < 2) return [];
+  var values = sheet.getRange(2, 1, lastRow - 1, HEADERS.length).getValues();
+  var items = [];
+  for (var i = 0; i < values.length; i++) {
+    var row = values[i];
+    var rowNumber = i + 2;
+    var judul = String(row[1] || '').trim();
+    var affiliate = String(row[5] || '').trim();
+    var hasAny = row.some(function (c) { return String(c || '').trim() !== ''; });
+    if (!hasAny || (!judul && !affiliate)) continue;
+    var rawDate = row[6];
+    items.push({
+      id: String(row[0] || '').trim() || 'ROW-' + rowNumber,
+      judul: judul || 'Produk Tanpa Judul',
+      deskripsi: String(row[2] || '').trim(),
+      kategori: String(row[3] || '').trim() || 'Lainnya',
+      urlGambar: String(row[4] || '').trim(),
+      urlAffiliate: affiliate || '#',
+      tanggalInput: rawDate instanceof Date ? rawDate.toISOString() : String(rawDate || '').trim()
+    });
+  }
+  items.reverse();
+  return items;
+}
+
+function jsonResponse_(payload) {
+  return ContentService.createTextOutput(JSON.stringify(payload)).setMimeType(ContentService.MimeType.JSON);
+}
+
+function ping() {
+  var items = readAllProductsFromSheet_();
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  return { success: true, sheetName: SHEET_NAME, spreadsheetName: ss.getName(), totalProducts: items.length };
+}
+
+function getProducts(params) {
+  try {
+    var p = params || {};
+    var page = Math.max(1, Number(p.page) || 1);
+    var limit = Math.max(1, Math.min(100, Number(p.limit) || 6));
+    var search = String(p.search || '').trim().toLowerCase();
+    var kategori = String(p.kategori || 'Semua').trim();
+    var all = readAllProductsFromSheet_();
+    var catMap = {}, categories = ['Semua'];
+    for (var i = 0; i < all.length; i++) {
+      var cat = all[i].kategori || 'Lainnya';
+      var key = cat.toLowerCase();
+      if (!catMap[key]) { catMap[key] = true; categories.push(cat); }
+    }
+    var filtered = all.filter(function (item) {
+      if (kategori && kategori.toLowerCase() !== 'semua' && item.kategori.toLowerCase() !== kategori.toLowerCase()) return false;
+      if (search) return (item.judul + ' ' + item.deskripsi + ' ' + item.kategori).toLowerCase().indexOf(search) !== -1;
+      return true;
+    });
+    var start = (page - 1) * limit;
+    return { success: true, items: filtered.slice(start, start + limit), total: filtered.length, hasMore: start + limit < filtered.length, page: page, categories: categories };
+  } catch (err) {
+    return { success: false, items: [], total: 0, hasMore: false, page: 1, categories: ['Semua'], message: String(err) };
+  }
+}
+
+function adminLogin(username, password) {
+  var creds = getAdminCredentials_();
+  var u = String(username || '').trim().toLowerCase();
+  var p = String(password || '').trim();
+  if (u === creds.user.toLowerCase() && p === creds.pass) {
+    var token = Utilities.getUuid();
+    CacheService.getScriptCache().put('ADMIN_TOKEN_' + token, '1', TOKEN_TTL_SECONDS);
+    return { success: true, token: token, message: 'Login berhasil.' };
+  }
+  return { success: false, message: 'Username atau password salah.' };
+}
+
+function adminLogout(token) {
+  if (token) CacheService.getScriptCache().remove('ADMIN_TOKEN_' + String(token));
+  return { success: true };
+}
+
+function adminGetAllProducts(token) {
+  if (!isTokenValid_(token)) return { success: false, unauthorized: true, message: 'Sesi admin berakhir.' };
+  return { success: true, items: readAllProductsFromSheet_() };
+}
+
+function adminSaveProduct(token, payload) {
+  if (!isTokenValid_(token)) return { success: false, unauthorized: true, message: 'Sesi admin berakhir.' };
+  var lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    var data = payload || {};
+    var id = String(data.id || '').trim();
+    var judul = String(data.judul || '').trim();
+    var deskripsi = String(data.deskripsi || '').trim();
+    var kategori = String(data.kategori || '').trim() || 'Lainnya';
+    var urlGambar = String(data.urlGambar || '').trim();
+    var urlAffiliate = normalizeUrl_(data.urlAffiliate);
+    if (!judul) return { success: false, message: 'Judul produk wajib diisi.' };
+    if (!urlAffiliate) return { success: false, message: 'URL Affiliate wajib diawali http:// atau https://' };
+    var sheet = setupSheet();
+    var lastRow = sheet.getLastRow();
+    var timestamp = Utilities.formatDate(new Date(), Session.getScriptTimeZone() || 'Asia/Jakarta', 'yyyy-MM-dd HH:mm:ss');
+    if (id && lastRow >= 2) {
+      var m = /^ROW-(\\d+)$/.exec(id);
+      if (m) {
+        var rIdx = Number(m[1]);
+        if (rIdx >= 2 && rIdx <= lastRow) {
+          sheet.getRange(rIdx, 1, 1, HEADERS.length).setValues([['PRD-' + Date.now(), judul, deskripsi, kategori, urlGambar, urlAffiliate, timestamp]]);
+          return { success: true, message: 'Produk berhasil diperbarui.' };
         }
-        return null;
       }
-
-      function setAuthFlowTestCookie() {
-        // Set the cookie's TTL to 1 minute. This is a short lived cookie because it is only used
-        // when the user does not have an auth token or their auth token needs to be reset.
-        // Making this cookie too long-lived allows the user to get into a state where they can't
-        // mint a new auth token.
-        document.cookie = `${AUTH_FLOW_TEST_COOKIE_NAME}=${COOKIE_VALUE}; Path=/; Secure; SameSite=None; Domain=${window.location.hostname}; Partitioned; Max-Age=60;`;
-      }
-
-      /**
-       * Returns true if the test cookie is set, false otherwise.
-       */
-      function authFlowTestCookieIsSet() {
-        return getCookie(AUTH_FLOW_TEST_COOKIE_NAME) === COOKIE_VALUE;
-      }
-
-      /**
-       * Returns the return_url query param as a URL if it has the same scheme and origin as this
-       * page, or null otherwise. The auth script only sends users here with a return url on the
-       * applet's own origin, so any other url (another site, or a scheme such as javascript:,
-       * data: or blob:) is rejected.
-       */
-      function getSameOriginReturnUrl() {
-        const returnUrlStr = new URLSearchParams(window.location.search).get('return_url');
-        if (!returnUrlStr) {
-          return null;
+      var ids = sheet.getRange(2, 1, lastRow - 1, 1).getValues();
+      for (var i = 0; i < ids.length; i++) {
+        if (String(ids[i][0] || '').trim() === id) {
+          sheet.getRange(i + 2, 1, 1, HEADERS.length).setValues([[id, judul, deskripsi, kategori, urlGambar, urlAffiliate, timestamp]]);
+          return { success: true, message: 'Produk berhasil diperbarui.' };
         }
-        let returnUrl;
+      }
+    }
+    sheet.appendRow(['PRD-' + Date.now(), judul, deskripsi, kategori, urlGambar, urlAffiliate, timestamp]);
+    return { success: true, message: 'Produk berhasil ditambahkan ke Sheet.' };
+  } catch (err) {
+    return { success: false, message: String(err) };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function adminDeleteProduct(token, id) {
+  if (!isTokenValid_(token)) return { success: false, unauthorized: true, message: 'Sesi admin berakhir.' };
+  var lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    var targetId = String(id || '').trim();
+    var sheet = setupSheet();
+    var lastRow = sheet.getLastRow();
+    if (lastRow < 2) return { success: false, message: 'Data produk kosong.' };
+    var m = /^ROW-(\\d+)$/.exec(targetId);
+    if (m) {
+      var rIdx = Number(m[1]);
+      if (rIdx >= 2 && rIdx <= lastRow) {
+        sheet.deleteRow(rIdx);
+        return { success: true, message: 'Produk berhasil dihapus dari Sheet.' };
+      }
+    }
+    var ids = sheet.getRange(2, 1, lastRow - 1, 1).getValues();
+    for (var i = 0; i < ids.length; i++) {
+      if (String(ids[i][0] || '').trim() === targetId) {
+        sheet.deleteRow(i + 2);
+        return { success: true, message: 'Produk berhasil dihapus dari Sheet.' };
+      }
+    }
+    return { success: false, message: 'Produk tidak ditemukan di Sheet.' };
+  } catch (err) {
+    return { success: false, message: String(err) };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function doGet(e) {
+  var params = (e && e.parameter) || {};
+  var action = String(params.action || 'getProducts');
+  if (action === 'ping') return jsonResponse_(ping());
+  if (action === 'adminGetAllProducts') return jsonResponse_(adminGetAllProducts(params.token));
+  return jsonResponse_(getProducts({ page: params.page, limit: params.limit, search: params.search, kategori: params.kategori }));
+}
+
+function doPost(e) {
+  try {
+    var body = JSON.parse(e && e.postData && e.postData.contents ? e.postData.contents : '{}');
+    var action = String(body.action || '');
+    if (action === 'ping') return jsonResponse_(ping());
+    if (action === 'getProducts') return jsonResponse_(getProducts(body.params || {}));
+    if (action === 'adminLogin') return jsonResponse_(adminLogin(body.username, body.password));
+    if (action === 'adminLogout') return jsonResponse_(adminLogout(body.token));
+    if (action === 'adminGetAllProducts') return jsonResponse_(adminGetAllProducts(body.token));
+    if (action === 'adminSaveProduct') return jsonResponse_(adminSaveProduct(body.token, body.payload));
+    if (action === 'adminDeleteProduct') return jsonResponse_(adminDeleteProduct(body.token, body.id));
+    return jsonResponse_({ success: false, message: 'Action tidak dikenali: ' + action });
+  } catch (err) {
+    return jsonResponse_({ success: false, message: String(err) });
+  }
+}`;
+
+    /* =====================================================================
+     * STORAGE KEYS & STATE
+     * ===================================================================== */
+    const STORAGE_WEBAPP_URL = 'katalog_webapp_url';
+    const STORAGE_BANNER = 'katalog_header_banner';
+    const STORAGE_LOCAL_PRODUCTS = 'katalog_local_products';
+    const STORAGE_ADMIN_TOKEN = 'katalog_admin_token';
+
+    const DEFAULT_PRODUCTS = [
+      {
+        id: 'PRD-MOCK-1',
+        judul: 'Lampu Meja Minimalis LED Aesthetic',
+        deskripsi: 'Lampu baca dan tidur minimalis dengan cahaya hangat yang nyaman di mata, cocok untuk meja kerja atau kamar tidur.',
+        kategori: 'Rumah Tangga',
+        urlGambar: LAMP_IMG,
+        urlAffiliate: 'https://s.shopee.co.id/',
+        tanggalInput: '2026-12-21 06:00:00'
+      },
+      {
+        id: 'PRD-MOCK-2',
+        judul: 'Earphone Wireless Bluetooth Noise Reduction',
+        deskripsi: 'Kualitas suara jernih dengan bass seimbang, baterai tahan lama, dan desain ergonomis untuk aktivitas harian.',
+        kategori: 'Elektronik',
+        urlGambar: EARPHONE_IMG,
+        urlAffiliate: 'https://s.shopee.co.id/',
+        tanggalInput: '2026-12-21 06:05:00'
+      }
+    ];
+
+    const state = {
+      page: 1,
+      limit: 6,
+      search: '',
+      kategori: 'Semua',
+      hasMore: false,
+      isLoading: false,
+      categoriesLoaded: false,
+      searchTimer: null,
+      dataSource: 'local',
+      productsCount: 0,
+      adminToken: null,
+      adminItems: [],
+      confirmDeleteId: null,
+      toastTimer: null,
+      deferredPrompt: null,
+      isIOS: /iphone|ipad|ipod/.test(navigator.userAgent.toLowerCase()),
+      isStandalone: (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true
+    };
+
+    try { state.adminToken = sessionStorage.getItem(STORAGE_ADMIN_TOKEN); } catch (e) {}
+
+    /* =====================================================================
+     * HELPER KEAMANAN, CLIPBOARD & STORAGE (AMAN UNTUK file://)
+     * ===================================================================== */
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, function (m) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m];
+      });
+    }
+
+    function sanitizeExternalUrl(url) {
+      const s = String(url || '').trim();
+      return (s.startsWith('https://') || s.startsWith('http://')) ? s : '#';
+    }
+
+    function sanitizeImageUrl(url) {
+      const s = String(url || '').trim();
+      if (!s) return FALLBACK_IMG;
+      if (s.startsWith('https://') || s.startsWith('http://') || s.startsWith('data:image/') || s.startsWith('/')) {
+        return s;
+      }
+      return FALLBACK_IMG;
+    }
+
+    async function copyTextSafe(text) {
+      if (navigator.clipboard && window.isSecureContext) {
         try {
-          returnUrl = new URL(returnUrlStr);
+          await navigator.clipboard.writeText(text);
+          return true;
+        } catch (e) {}
+      }
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        return ok;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function isGasEnv() {
+      return typeof google !== 'undefined' && google.script && google.script.run;
+    }
+
+    function getSavedWebAppUrl() {
+      try { return (localStorage.getItem(STORAGE_WEBAPP_URL) || '').trim(); } catch (e) { return ''; }
+    }
+
+    function getConnectionMode() {
+      if (isGasEnv()) return 'gas';
+      if (getSavedWebAppUrl()) return 'webapp';
+      return 'local';
+    }
+
+    function readLocalProducts() {
+      try {
+        const raw = localStorage.getItem(STORAGE_LOCAL_PRODUCTS);
+        if (!raw) return DEFAULT_PRODUCTS.map(p => ({ ...p }));
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : DEFAULT_PRODUCTS.map(p => ({ ...p }));
+      } catch (e) {
+        return DEFAULT_PRODUCTS.map(p => ({ ...p }));
+      }
+    }
+
+    function writeLocalProducts(list) {
+      try { localStorage.setItem(STORAGE_LOCAL_PRODUCTS, JSON.stringify(list)); } catch (e) {}
+    }
+
+    function setAdminToken(token) {
+      state.adminToken = token;
+      try {
+        if (token) sessionStorage.setItem(STORAGE_ADMIN_TOKEN, token);
+        else sessionStorage.removeItem(STORAGE_ADMIN_TOKEN);
+      } catch (e) {}
+    }
+
+    /* PWA Install (berfungsi bila di-host HTTPS/localhost) */
+    (function setupInstallPrompt() {
+      if (!state.isStandalone && state.isIOS) {
+        document.getElementById('pwaInstallBtn').classList.remove('hidden');
+      }
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        state.deferredPrompt = e;
+        if (!state.isStandalone) document.getElementById('pwaInstallBtn').classList.remove('hidden');
+      });
+      window.addEventListener('appinstalled', () => {
+        state.deferredPrompt = null;
+        state.isStandalone = true;
+        document.getElementById('pwaInstallBtn').classList.add('hidden');
+      });
+    })();
+
+    function handleInstallClick() {
+      if (state.deferredPrompt) {
+        state.deferredPrompt.prompt();
+        state.deferredPrompt.userChoice.finally(() => {
+          state.deferredPrompt = null;
+          document.getElementById('pwaInstallBtn').classList.add('hidden');
+        });
+      } else if (state.isIOS) {
+        document.getElementById('iosGuideModal').classList.remove('hidden');
+      }
+    }
+    function closeIOSGuide() { document.getElementById('iosGuideModal').classList.add('hidden'); }
+
+    /* =====================================================================
+     * KOMUNIKASI BACKEND (LOKAL / GAS / WEB APP)
+     * ===================================================================== */
+    function callGas(fnName, args) {
+      return new Promise((resolve, reject) => {
+        if (!isGasEnv()) return reject(new Error('Google Apps Script tidak tersedia.'));
+        google.script.run
+          .withSuccessHandler(resolve)
+          .withFailureHandler(err => reject(err instanceof Error ? err : new Error(String(err))))[fnName](...args);
+      });
+    }
+
+    async function getWebApp(baseUrl, params) {
+      const url = new URL(baseUrl);
+      Object.entries(params).forEach(([k, v]) => url.searchParams.set(k, v));
+      url.searchParams.set('_t', String(Date.now()));
+      const res = await fetch(url.toString(), { method: 'GET', redirect: 'follow' });
+      if (!res.ok) throw new Error('HTTP ' + res.status + ': gagal menghubungi Web App GAS.');
+      const text = await res.text();
+      try { return JSON.parse(text); } catch (e) {
+        throw new Error('Respons bukan JSON. Pastikan akses Web App diatur ke "Anyone" dan kode GAS sudah diperbarui.');
+      }
+    }
+
+    async function postWebApp(baseUrl, body) {
+      const res = await fetch(baseUrl, {
+        method: 'POST',
+        redirect: 'follow',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(body)
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status + ': gagal mengirim perintah ke Web App GAS.');
+      const text = await res.text();
+      try { return JSON.parse(text); } catch (e) {
+        throw new Error('Respons bukan JSON. Pastikan kode doPost di GAS sudah ter-deploy versi terbaru.');
+      }
+    }
+
+    function filterLocalProducts(params) {
+      const all = readLocalProducts();
+      const page = Number(params.page) || 1;
+      const limit = Number(params.limit) || 6;
+      const search = String(params.search || '').trim().toLowerCase();
+      const kat = String(params.kategori || 'Semua').trim();
+      const catSet = new Set();
+      all.forEach(i => { if (i.kategori) catSet.add(i.kategori.trim()); });
+      const categories = ['Semua', ...Array.from(catSet)];
+      let filtered = all;
+      if (kat && kat !== 'Semua') filtered = filtered.filter(i => i.kategori.toLowerCase() === kat.toLowerCase());
+      if (search) filtered = filtered.filter(i => (i.judul + ' ' + i.deskripsi + ' ' + i.kategori).toLowerCase().includes(search));
+      const start = (page - 1) * limit;
+      return {
+        success: true,
+        items: filtered.slice(start, start + limit),
+        total: filtered.length,
+        hasMore: start + limit < filtered.length,
+        page,
+        categories,
+        source: 'local'
+      };
+    }
+
+    async function apiGetProducts(params) {
+      if (isGasEnv()) {
+        const res = await callGas('getProducts', [params]);
+        return { ...res, source: 'gas' };
+      }
+      const url = getSavedWebAppUrl();
+      if (url) {
+        const res = await getWebApp(url, {
+          action: 'getProducts',
+          page: String(params.page),
+          limit: String(params.limit),
+          search: params.search,
+          kategori: params.kategori
+        });
+        return { ...res, source: 'webapp' };
+      }
+      await new Promise(r => setTimeout(r, 120));
+      return filterLocalProducts(params);
+    }
+
+    async function apiPing(customUrl) {
+      if (isGasEnv()) return callGas('ping', []);
+      const url = String(customUrl || getSavedWebAppUrl()).trim();
+      if (!url) return { success: false, message: 'Masukkan URL Web App terlebih dahulu.' };
+      return getWebApp(url, { action: 'ping' });
+    }
+
+    async function apiAdminLogin(username, password) {
+      const u = String(username || '').trim();
+      const p = String(password || '').trim();
+      if (isGasEnv()) return callGas('adminLogin', [u, p]);
+      const url = getSavedWebAppUrl();
+      if (url) return postWebApp(url, { action: 'adminLogin', username: u, password: p });
+      await new Promise(r => setTimeout(r, 120));
+      if (u.toLowerCase() === 'admin' && p === '1212') {
+        return { success: true, token: 'LOCAL-ADMIN-TOKEN', message: 'Login berhasil.' };
+      }
+      return { success: false, message: 'Username atau password salah.' };
+    }
+
+    async function apiAdminLogout(token) {
+      if (isGasEnv()) { try { await callGas('adminLogout', [token]); } catch (e) {} return; }
+      const url = getSavedWebAppUrl();
+      if (url && token && token !== 'LOCAL-ADMIN-TOKEN') {
+        try { await postWebApp(url, { action: 'adminLogout', token }); } catch (e) {}
+      }
+    }
+
+    async function apiAdminGetAll(token) {
+      if (isGasEnv()) return callGas('adminGetAllProducts', [token]);
+      const url = getSavedWebAppUrl();
+      if (url) return postWebApp(url, { action: 'adminGetAllProducts', token });
+      await new Promise(r => setTimeout(r, 100));
+      if (!token) return { success: false, unauthorized: true, message: 'Sesi admin berakhir.' };
+      return { success: true, items: readLocalProducts() };
+    }
+
+    async function apiAdminSave(token, payload) {
+      if (isGasEnv()) return callGas('adminSaveProduct', [token, payload]);
+      const url = getSavedWebAppUrl();
+      if (url) return postWebApp(url, { action: 'adminSaveProduct', token, payload });
+      await new Promise(r => setTimeout(r, 120));
+      if (!token) return { success: false, unauthorized: true, message: 'Sesi admin berakhir.' };
+      const list = readLocalProducts();
+      const clean = {
+        id: payload.id.trim(),
+        judul: payload.judul.trim(),
+        kategori: payload.kategori.trim() || 'Lainnya',
+        deskripsi: payload.deskripsi.trim(),
+        urlGambar: payload.urlGambar.trim(),
+        urlAffiliate: payload.urlAffiliate.trim()
+      };
+      if (clean.id) {
+        const idx = list.findIndex(i => i.id === clean.id);
+        if (idx !== -1) {
+          list[idx] = { ...list[idx], ...clean };
+          writeLocalProducts(list);
+          return { success: true, message: 'Produk berhasil diperbarui.' };
+        }
+      }
+      list.unshift({ ...clean, id: 'PRD-' + Date.now(), tanggalInput: new Date().toISOString() });
+      writeLocalProducts(list);
+      return { success: true, message: 'Produk berhasil ditambahkan.' };
+    }
+
+    async function apiAdminDelete(token, id) {
+      if (isGasEnv()) return callGas('adminDeleteProduct', [token, id]);
+      const url = getSavedWebAppUrl();
+      if (url) return postWebApp(url, { action: 'adminDeleteProduct', token, id });
+      await new Promise(r => setTimeout(r, 100));
+      if (!token) return { success: false, unauthorized: true, message: 'Sesi admin berakhir.' };
+      writeLocalProducts(readLocalProducts().filter(i => i.id !== id));
+      return { success: true, message: 'Produk berhasil dihapus.' };
+    }
+
+    /* =====================================================================
+     * TOAST & OFFLINE INDICATOR
+     * ===================================================================== */
+    function showToast(msg, type = 'default') {
+      const toast = document.getElementById('toast');
+      const body = document.getElementById('toastBody');
+      const icon = document.getElementById('toastIcon');
+      document.getElementById('toastMsg').textContent = msg;
+      body.className = 'toast-body neu-raised ' + (type === 'success' ? 'success' : type === 'error' ? 'error' : '');
+      icon.innerHTML = type === 'success'
+        ? '<svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path></svg>'
+        : type === 'error'
+        ? '<svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>'
+        : '<svg width="16" height="16" fill="none" stroke="#d94826" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>';
+      toast.classList.add('show');
+      clearTimeout(state.toastTimer);
+      state.toastTimer = setTimeout(() => toast.classList.remove('show'), 2800);
+    }
+
+    function updateOfflineUI() {
+      document.getElementById('offlineIndicator').classList.toggle('hidden', navigator.onLine);
+    }
+    window.addEventListener('online', updateOfflineUI);
+    window.addEventListener('offline', updateOfflineUI);
+
+    /* =====================================================================
+     * BANNER HEADER
+     * ===================================================================== */
+    function initBanner() {
+      const img = document.getElementById('headerBannerImg');
+      const resetBtn = document.getElementById('resetHeaderBtn');
+      try {
+        const saved = localStorage.getItem(STORAGE_BANNER);
+        if (saved) {
+          img.src = saved;
+          resetBtn.classList.remove('hidden');
+        } else {
+          img.src = DEFAULT_BANNER_IMG;
+          resetBtn.classList.add('hidden');
+        }
+      } catch (e) {
+        img.src = DEFAULT_BANNER_IMG;
+      }
+      img.onerror = function () {
+        if (this.src !== DEFAULT_BANNER_IMG) this.src = DEFAULT_BANNER_IMG;
+      };
+    }
+
+    function handleHeaderUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      event.target.value = '';
+      if (!file) return;
+      if (!file.type.startsWith('image/')) {
+        showToast('Pilih file gambar yang valid.', 'error');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const dataUrl = e.target.result;
+        document.getElementById('headerBannerImg').src = dataUrl;
+        document.getElementById('resetHeaderBtn').classList.remove('hidden');
+        try {
+          localStorage.setItem(STORAGE_BANNER, dataUrl);
+          showToast('Gambar header berhasil diperbarui.', 'success');
         } catch (err) {
-          return null;
+          showToast('Gambar ditampilkan (ukuran terlalu besar untuk disimpan permanen).', 'default');
         }
-        if (
-          returnUrl.protocol !== window.location.protocol ||
-          returnUrl.origin !== window.location.origin
-        ) {
-          return null;
-        }
-        return returnUrl;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleResetHeader() {
+      try { localStorage.removeItem(STORAGE_BANNER); } catch (e) {}
+      document.getElementById('headerBannerImg').src = DEFAULT_BANNER_IMG;
+      document.getElementById('resetHeaderBtn').classList.add('hidden');
+      showToast('Gambar header dikembalikan ke default.', 'default');
+    }
+
+    /* =====================================================================
+     * RENDER KATALOG
+     * ===================================================================== */
+    function renderSkeletons(count) {
+      const grid = document.getElementById('productGrid');
+      grid.innerHTML = Array.from({ length: count }).map(() => `
+        <div class="neu-raised skel-card">
+          <div class="skel-box skel-img"></div>
+          <div class="skel-box skel-line" style="width:32%"></div>
+          <div class="skel-box skel-line" style="width:82%"></div>
+          <div class="skel-box skel-line" style="width:100%; height:11px"></div>
+          <div class="skel-box skel-line" style="width:68%; height:11px"></div>
+          <div class="skel-box skel-btn"></div>
+        </div>
+      `).join('');
+    }
+
+    function createCardHTML(item, idx) {
+      const delay = (idx % 6) * 50;
+      const safeTitle = escapeHtml(item.judul);
+      const safeDesc = escapeHtml(item.deskripsi || 'Produk pilihan dengan kualitas terjamin.');
+      const safeKat = escapeHtml(item.kategori || 'Lainnya');
+      const safeImg = sanitizeImageUrl(item.urlGambar);
+      const safeUrl = sanitizeExternalUrl(item.urlAffiliate);
+      return `
+        <article style="animation-delay:${delay}ms" class="product-card neu-raised">
+          <div class="card-img-frame neu-inset">
+            <img src="${escapeHtml(safeImg)}" alt="${safeTitle}" loading="lazy" referrerpolicy="no-referrer"
+              onerror="this.onerror=null; this.src='${FALLBACK_IMG}';"
+              class="card-img" />
+          </div>
+          <div class="card-body">
+            <p class="card-category">${safeKat}</p>
+            <h3 class="card-title">${safeTitle}</h3>
+            <p class="card-desc">${safeDesc}</p>
+            <a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer sponsored" class="neu-btn-accent card-cta">
+              <span>Cek Harga / Beli di Shopee</span>
+              <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
+              </svg>
+            </a>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderCategories(categories) {
+      const container = document.getElementById('categoryContainer');
+      container.innerHTML = categories.map(cat => {
+        const active = cat === state.kategori;
+        const cls = active ? 'neu-inset-sm active' : 'neu-btn';
+        return `<button type="button" role="tab" aria-selected="${active}" data-cat="${escapeHtml(cat)}"
+          onclick="selectCategory(this.dataset.cat)" class="cat-btn ${cls}">${escapeHtml(cat)}</button>`;
+      }).join('');
+    }
+
+    function selectCategory(cat) {
+      if (state.kategori === cat) return;
+      state.kategori = cat;
+      document.querySelectorAll('.cat-btn').forEach(btn => {
+        const isSel = btn.dataset.cat === cat;
+        btn.setAttribute('aria-selected', String(isSel));
+        btn.className = 'cat-btn ' + (isSel ? 'neu-inset-sm active' : 'neu-btn');
+      });
+      loadProducts(true);
+    }
+
+    function handleSearchInput(val) {
+      document.getElementById('clearSearchBtn').classList.toggle('hidden', !val);
+      clearTimeout(state.searchTimer);
+      state.searchTimer = setTimeout(() => {
+        state.search = val.trim();
+        loadProducts(true);
+      }, 360);
+    }
+
+    function clearSearch() {
+      document.getElementById('searchInput').value = '';
+      document.getElementById('clearSearchBtn').classList.add('hidden');
+      state.search = '';
+      loadProducts(true);
+    }
+
+    function resetFilters() {
+      state.search = '';
+      state.kategori = 'Semua';
+      document.getElementById('searchInput').value = '';
+      document.getElementById('clearSearchBtn').classList.add('hidden');
+      state.categoriesLoaded = false;
+      loadProducts(true);
+    }
+
+    function refreshFromSource() {
+      state.categoriesLoaded = false;
+      loadProducts(true);
+    }
+
+    async function loadProducts(reset) {
+      if (state.isLoading) return;
+      state.isLoading = true;
+      const grid = document.getElementById('productGrid');
+      const empty = document.getElementById('emptyState');
+      const statusBar = document.getElementById('statusBar');
+      const loadMoreWrap = document.getElementById('loadMoreWrapper');
+
+      if (reset) {
+        state.page = 1;
+        state.productsCount = 0;
+        renderSkeletons(state.limit);
+        empty.classList.add('hidden');
+        statusBar.classList.add('hidden');
+        loadMoreWrap.classList.add('hidden');
+      } else {
+        document.getElementById('loadMoreText').textContent = 'Memuat...';
+        document.getElementById('loadMoreSpinner').classList.remove('hidden');
+        document.getElementById('loadMoreBtn').disabled = true;
       }
 
-      /**
-       * Redirects to the return url. If autoClose is true, then the return url will be opened in a
-       * new window, and it will be closed automatically when the page loads.
-       * Options:
-       *   storageAccessGranted: if true, appends __storage_access_granted=1 to
-       *   the return url so the Lua auth script can set the test cookie
-       *   server-side (needed for Safari/iOS where document.cookie is blocked).
-       */
-      async function redirectToReturnUrl(autoClose, storageAccessGranted = false) {
-        const returnUrl = getSameOriginReturnUrl();
-        if (!returnUrl) {
-          console.error('Return URL blocked: it must be on the same origin as this page');
+      try {
+        const res = await apiGetProducts({
+          page: state.page,
+          limit: state.limit,
+          search: state.search,
+          kategori: state.kategori
+        });
+        if (!res || !res.success) {
+          if (reset) grid.innerHTML = '';
+          showToast(res && res.message ? res.message : 'Gagal memuat produk.', 'error');
+          return;
+        }
+        state.dataSource = res.source || getConnectionMode();
+        if (!state.categoriesLoaded && res.categories) {
+          renderCategories(res.categories);
+          state.categoriesLoaded = true;
+        }
+        if (reset) grid.innerHTML = '';
+        if (reset && res.items.length === 0) {
+          empty.classList.remove('hidden');
+          const isSheetEmpty = state.dataSource !== 'local' && !state.search && state.kategori === 'Semua';
+          document.getElementById('emptyTitle').textContent = isSheetEmpty ? 'Belum ada produk di Google Sheet' : 'Produk tidak ditemukan';
+          document.getElementById('emptyDesc').textContent = isSheetEmpty
+            ? 'Tambahkan baris produk di sheet "Produk" atau lewat Panel Admin untuk menampilkannya di sini.'
+            : 'Coba kata kunci lain atau tampilkan semua kategori.';
+          document.getElementById('emptyBtn').textContent = isSheetEmpty ? 'Muat Ulang dari Sheet' : 'Reset Filter';
           return;
         }
 
-        if (storageAccessGranted) {
-          returnUrl.searchParams.set('__storage_access_granted', '1');
-        }
+        grid.insertAdjacentHTML('beforeend', res.items.map((item, idx) => createCardHTML(item, idx)).join(''));
+        state.productsCount += res.items.length;
+        state.hasMore = Boolean(res.hasMore);
+        loadMoreWrap.classList.toggle('hidden', !state.hasMore);
+        statusBar.classList.remove('hidden');
+        document.getElementById('productCountText').textContent =
+          `Menampilkan ${state.productsCount} dari ${res.total} produk` + (state.dataSource !== 'local' ? ' · Dari Google Sheet' : '');
+        document.getElementById('sheetRefreshBtn').classList.toggle('hidden', state.dataSource === 'local');
+      } catch (err) {
+        if (reset) grid.innerHTML = '';
+        showToast('Error koneksi: ' + (err.message || 'Gagal memuat'), 'error');
+      } finally {
+        state.isLoading = false;
+        document.getElementById('loadMoreText').textContent = 'Muat Lebih Banyak';
+        document.getElementById('loadMoreSpinner').classList.add('hidden');
+        document.getElementById('loadMoreBtn').disabled = false;
+      }
+    }
 
-        if (autoClose) {
-          returnUrl.searchParams.set('__auto_close', '1');
-          const url = new URL(window.location.href);
-          url.searchParams.set('return_url', returnUrl.toString());
-          // Land on the cookie check page first, so the user can interact with it before proceeding
-          // to the return url where cookies can be set.
-          window.open(url.toString(), '_blank');
-          const hasAccess = await document.hasStorageAccess();
-          document.querySelector('#stepOne').classList.add('hidden');
-          if (!hasAccess) {
-            document.querySelector('#stepThree').classList.remove('hidden');
-          } else {
-            window.location.reload();
-          }
+    function loadMoreProducts() {
+      if (!state.hasMore || state.isLoading) return;
+      state.page += 1;
+      loadProducts(false);
+    }
+
+    /* =====================================================================
+     * LOGIN & PANEL ADMIN
+     * ===================================================================== */
+    function openAdminOrLogin() {
+      if (state.adminToken) {
+        openAdminPanel();
+        return;
+      }
+      const mode = getConnectionMode();
+      document.getElementById('loginModeSubtitle').textContent =
+        mode === 'webapp'
+          ? 'Terhubung ke URL Web App Google Sheet.'
+          : mode === 'gas'
+          ? 'Terhubung ke Google Apps Script.'
+          : 'Mode Lokal · Default: admin / 1212';
+      document.getElementById('loginErrorBox').classList.add('hidden');
+      document.getElementById('loginRecoveryActions').classList.add('hidden');
+      document.getElementById('loginBackToLocalBtn').classList.toggle('hidden', mode !== 'webapp');
+      document.getElementById('adminPass').type = 'password';
+      document.getElementById('loginModal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('adminUser').focus(), 100);
+    }
+
+    function closeLoginModal() { document.getElementById('loginModal').classList.add('hidden'); }
+    function togglePasswordVisibility() {
+      const input = document.getElementById('adminPass');
+      input.type = input.type === 'password' ? 'text' : 'password';
+    }
+
+    async function submitLogin(e) {
+      e.preventDefault();
+      const user = document.getElementById('adminUser').value.trim();
+      const pass = document.getElementById('adminPass').value.trim();
+      const btn = document.getElementById('loginSubmitBtn');
+      const errBox = document.getElementById('loginErrorBox');
+      const errText = document.getElementById('loginErrorText');
+      const recovery = document.getElementById('loginRecoveryActions');
+      btn.disabled = true;
+      btn.textContent = 'Memverifikasi...';
+      errBox.classList.add('hidden');
+      recovery.classList.add('hidden');
+      try {
+        const res = await apiAdminLogin(user, pass);
+        if (res.success && res.token) {
+          setAdminToken(res.token);
+          document.getElementById('adminPass').value = '';
+          closeLoginModal();
+          showToast('Berhasil masuk sebagai Admin.', 'success');
+          openAdminPanel();
         } else {
-          window.location.href = returnUrl.toString();
+          errText.textContent = res.message || 'Username atau password salah.';
+          errBox.classList.remove('hidden');
         }
-      }
-
-      /**
-       * Grants the browser permission to set cookies. If successful, then it redirects to the
-       * return url.
-       */
-      async function grantStorageAccess() {
-        try {
-          await document.requestStorageAccess();
-          // Recent Safari/iOS versions block document.cookie entirely in
-          // cross-site iframes, even after requestStorageAccess(). Only
-          // server-side Set-Cookie headers work. Signal to the Lua auth script
-          // via query param so it can set the test cookie server-side.
-          redirectToReturnUrl(false, /* storageAccessGranted= */ true);
-        } catch (err) {
-          console.log('error after button click: ', err);
+      } catch (err) {
+        errText.textContent = 'Gagal menghubungi Web App Google Sheet: ' + (err.message || 'Koneksi gagal');
+        errBox.classList.remove('hidden');
+        if (getConnectionMode() === 'webapp') {
+          recovery.classList.remove('hidden');
+          document.getElementById('loginBackToLocalBtn').classList.add('hidden');
         }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Masuk ke Dashboard';
       }
+    }
 
-      /**
-       * Verifies that the browser can set cookies. If it can, then it redirects to the return url.
-       * If it can't, then it shows the error UI.
-       */
-      function verifyCanSetCookies() {
-        setAuthFlowTestCookie();
-        if (authFlowTestCookieIsSet()) {
-          // Check if we are on the auto-close flow, and if so show the interact button.
-          const returnUrl = getSameOriginReturnUrl();
-          const autoClose = returnUrl !== null && returnUrl.searchParams.has('__auto_close');
-          if (autoClose) {
-            document.querySelector('#stepOne').classList.add('hidden');
-            document.querySelector('#stepTwo').classList.remove('hidden');
-          } else {
-            redirectToReturnUrl(false);
+    function openPanelLocalFallback() {
+      const u = document.getElementById('adminUser').value.trim().toLowerCase();
+      const p = document.getElementById('adminPass').value.trim();
+      if (u === 'admin' && p === '1212') {
+        setAdminToken('LOCAL-ADMIN-TOKEN');
+        document.getElementById('adminPass').value = '';
+        closeLoginModal();
+        showToast('Masuk mode lokal untuk memperbaiki URL Web App.', 'default');
+        openAdminPanel();
+      } else {
+        resetUrlFromLogin();
+        document.getElementById('adminUser').value = 'admin';
+      }
+    }
+
+    function resetUrlFromLogin() {
+      try { localStorage.removeItem(STORAGE_WEBAPP_URL); } catch (e) {}
+      document.getElementById('loginErrorBox').classList.add('hidden');
+      document.getElementById('loginRecoveryActions').classList.add('hidden');
+      document.getElementById('loginBackToLocalBtn').classList.add('hidden');
+      document.getElementById('loginModeSubtitle').textContent = 'Mode Lokal · Default: admin / 1212';
+      state.dataSource = 'local';
+      state.categoriesLoaded = false;
+      loadProducts(true);
+      showToast('URL Web App direset ke Mode Lokal.', 'default');
+    }
+
+    function openAdminPanel() {
+      document.getElementById('adminModal').classList.remove('hidden');
+      document.getElementById('gasCodePreview').textContent = GAS_CODE_TEMPLATE;
+      updateConnectionUI();
+      fetchAdminProducts();
+    }
+
+    function closeAdminPanel() { document.getElementById('adminModal').classList.add('hidden'); }
+
+    function adminDoLogout() {
+      const tok = state.adminToken;
+      setAdminToken(null);
+      closeAdminPanel();
+      if (tok) apiAdminLogout(tok);
+      showToast('Anda telah keluar dari Panel Admin.');
+    }
+
+    function updateConnectionUI() {
+      const label = document.getElementById('connectionStatusLabel');
+      const input = document.getElementById('webAppUrlInput');
+      const mode = getConnectionMode();
+      const saved = getSavedWebAppUrl();
+      input.value = saved || (isGasEnv() ? location.href.split('?')[0] : '');
+      if (mode === 'gas') {
+        label.textContent = 'Terhubung ke Apps Script';
+        label.className = 'status-tag status-gas';
+      } else if (mode === 'webapp') {
+        label.textContent = 'URL Web App Tersimpan';
+        label.className = 'status-tag status-webapp';
+      } else {
+        label.textContent = 'Mode Penyimpanan Lokal';
+        label.className = 'status-tag status-local';
+      }
+    }
+
+    function saveWebAppUrlSetting() {
+      const url = document.getElementById('webAppUrlInput').value.trim();
+      if (url && !url.startsWith('https://')) {
+        showToast('URL Web App harus diawali dengan https://', 'error');
+        return;
+      }
+      try {
+        if (url) localStorage.setItem(STORAGE_WEBAPP_URL, url);
+        else localStorage.removeItem(STORAGE_WEBAPP_URL);
+      } catch (e) {}
+      document.getElementById('connectionInfoText').classList.add('hidden');
+      updateConnectionUI();
+      state.categoriesLoaded = false;
+      loadProducts(true);
+      showToast(url ? 'URL Web App disimpan. Klik Tes Koneksi untuk memastikan terhubung.' : 'URL Web App dikosongkan.', url ? 'success' : 'default');
+      fetchAdminProducts();
+    }
+
+    function clearWebAppUrlSetting() {
+      try { localStorage.removeItem(STORAGE_WEBAPP_URL); } catch (e) {}
+      document.getElementById('webAppUrlInput').value = '';
+      document.getElementById('connectionInfoText').classList.add('hidden');
+      updateConnectionUI();
+      state.categoriesLoaded = false;
+      loadProducts(true);
+      showToast('Pengaturan URL Web App direset ke mode lokal.', 'default');
+      fetchAdminProducts();
+    }
+
+    async function testWebAppConnection() {
+      const trimmed = document.getElementById('webAppUrlInput').value.trim() || getSavedWebAppUrl();
+      if (!isGasEnv() && !trimmed) return showToast('Masukkan URL Web App terlebih dahulu.', 'error');
+      if (!isGasEnv() && !trimmed.startsWith('https://')) return showToast('URL Web App harus diawali dengan https://', 'error');
+      const btn = document.getElementById('testConnBtn');
+      const text = document.getElementById('testConnText');
+      const info = document.getElementById('connectionInfoText');
+      btn.disabled = true;
+      text.textContent = 'Menguji...';
+      info.classList.add('hidden');
+      try {
+        const res = await apiPing(trimmed);
+        if (res.success) {
+          info.textContent = `Terhubung ke "${res.spreadsheetName || 'Spreadsheet'}" · Sheet "${res.sheetName || 'Produk'}" · ${res.totalProducts || 0} produk`;
+          info.classList.remove('hidden');
+          showToast('Koneksi ke Google Sheet berhasil.', 'success');
+        } else {
+          info.textContent = res.message || 'Gagal terhubung ke Google Sheet.';
+          info.classList.remove('hidden');
+          showToast(res.message || 'Koneksi gagal.', 'error');
+        }
+      } catch (err) {
+        info.textContent = err.message || 'Gagal menghubungi Web App.';
+        info.classList.remove('hidden');
+        showToast(info.textContent, 'error');
+      } finally {
+        btn.disabled = false;
+        text.textContent = 'Tes Koneksi';
+      }
+    }
+
+    async function copyWebAppUrl() {
+      const url = document.getElementById('webAppUrlInput').value.trim() || getSavedWebAppUrl();
+      if (!url) return showToast('Belum ada URL Web App untuk disalin.', 'error');
+      const ok = await copyTextSafe(url);
+      showToast(ok ? 'URL Web App disalin ke clipboard.' : 'Gagal menyalin URL.', ok ? 'success' : 'error');
+    }
+
+    function toggleGasGuide() { document.getElementById('gasGuideBox').classList.toggle('hidden'); }
+
+    async function copyGasCode() {
+      const ok = await copyTextSafe(GAS_CODE_TEMPLATE);
+      if (ok) {
+        const btnText = document.getElementById('copyGasBtnText');
+        btnText.textContent = 'Tersalin';
+        showToast('Kode Code.gs disalin ke clipboard.', 'success');
+        setTimeout(() => { btnText.textContent = 'Salin Kode'; }, 2200);
+      } else {
+        showToast('Gagal menyalin kode GAS.', 'error');
+      }
+    }
+
+    async function fetchAdminProducts() {
+      const list = document.getElementById('adminProductList');
+      list.innerHTML = '<p class="empty-list-msg">Memuat daftar produk...</p>';
+      try {
+        const res = await apiAdminGetAll(state.adminToken);
+        if (res.unauthorized) {
+          if (state.adminToken === 'LOCAL-ADMIN-TOKEN') {
+            document.getElementById('adminTotalCount').textContent = '0';
+            list.innerHTML = '<p class="empty-list-msg err">URL Web App aktif. Klik "Tes Koneksi" untuk cek Sheet, atau Keluar lalu login ulang dengan akun admin Sheet untuk mengelola produk langsung.</p>';
             return;
           }
+          showToast(res.message || 'Sesi berakhir.', 'error');
+          adminDoLogout();
+          return;
         }
-        // The cookie could not be set, so initiate the recovery flow.
-        document.querySelector('.logo').classList.add('hidden');
-        document.querySelector('.spinner').classList.add('hidden');
-        document.querySelector('#error-ui').classList.remove('hidden');
+        if (!res.success) {
+          list.innerHTML = `<p class="empty-list-msg err">${escapeHtml(res.message || 'Gagal memuat data.')}</p>`;
+          return;
+        }
+        state.adminItems = res.items || [];
+        renderAdminList();
+      } catch (err) {
+        list.innerHTML = `<p class="empty-list-msg err">Gagal memuat data: ${escapeHtml(err.message)}</p>`;
       }
+    }
 
-      // Start the cookie verification process.
-      verifyCanSetCookies();
-    </script>
-  </body>
+    function renderAdminList() {
+      const list = document.getElementById('adminProductList');
+      document.getElementById('adminTotalCount').textContent = String(state.adminItems.length);
+      if (state.adminItems.length === 0) {
+        list.innerHTML = '<p class="empty-list-msg">Belum ada produk.</p>';
+        return;
+      }
+      list.innerHTML = state.adminItems.map(item => {
+        const img = sanitizeImageUrl(item.urlGambar);
+        const confirming = state.confirmDeleteId === item.id;
+        return `
+          <div class="admin-item neu-inset-sm">
+            <img src="${escapeHtml(img)}" alt="${escapeHtml(item.judul)}" referrerpolicy="no-referrer" onerror="this.src='${FALLBACK_IMG}'" class="admin-item-img" />
+            <div class="admin-item-info">
+              <span class="admin-item-cat">${escapeHtml(item.kategori)}</span>
+              <h4 class="admin-item-title">${escapeHtml(item.judul)}</h4>
+              <p class="admin-item-url">${escapeHtml(item.urlAffiliate)}</p>
+            </div>
+            <div class="admin-item-actions">
+              ${confirming ? `
+                <button type="button" data-id="${escapeHtml(item.id)}" onclick="deleteAdminProduct(this.dataset.id)" class="neu-btn row-confirm-btn">Hapus</button>
+                <button type="button" onclick="cancelDelete()" class="neu-btn row-icon-btn" aria-label="Batal hapus">
+                  <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+              ` : `
+                <button type="button" data-id="${escapeHtml(item.id)}" onclick="editAdminProduct(this.dataset.id)" title="Edit" class="neu-btn row-icon-btn">
+                  <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                </button>
+                <button type="button" data-id="${escapeHtml(item.id)}" onclick="requestDelete(this.dataset.id)" title="Hapus" class="neu-btn row-icon-btn danger">
+                  <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                </button>
+              `}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function requestDelete(id) { state.confirmDeleteId = id; renderAdminList(); }
+    function cancelDelete() { state.confirmDeleteId = null; renderAdminList(); }
+
+    function previewAdminImage(url) {
+      const img = document.getElementById('imgPreview');
+      const txt = document.getElementById('imgPreviewText');
+      const clean = String(url || '').trim();
+      if (clean && (clean.startsWith('http://') || clean.startsWith('https://') || clean.startsWith('data:image/'))) {
+        img.src = clean;
+        img.classList.remove('hidden');
+        txt.classList.add('hidden');
+      } else {
+        img.classList.add('hidden');
+        txt.classList.remove('hidden');
+      }
+    }
+
+    function editAdminProduct(id) {
+      const item = state.adminItems.find(i => i.id === id);
+      if (!item) return;
+      document.getElementById('prodId').value = item.id;
+      document.getElementById('prodJudul').value = item.judul;
+      document.getElementById('prodKategori').value = item.kategori;
+      document.getElementById('prodDeskripsi').value = item.deskripsi;
+      document.getElementById('prodGambar').value = item.urlGambar;
+      document.getElementById('prodAffiliate').value = item.urlAffiliate;
+      previewAdminImage(item.urlGambar);
+      document.getElementById('formTitle').textContent = 'Edit Produk';
+      document.getElementById('saveProdBtn').textContent = 'Perbarui Produk';
+      document.getElementById('cancelEditBtn').classList.remove('hidden');
+    }
+
+    function resetAdminForm() {
+      document.getElementById('productForm').reset();
+      document.getElementById('prodId').value = '';
+      previewAdminImage('');
+      document.getElementById('formTitle').textContent = 'Tambah Produk Baru';
+      document.getElementById('saveProdBtn').textContent = 'Simpan Produk';
+      document.getElementById('cancelEditBtn').classList.add('hidden');
+    }
+
+    async function submitProductForm(e) {
+      e.preventDefault();
+      const btn = document.getElementById('saveProdBtn');
+      const payload = {
+        id: document.getElementById('prodId').value.trim(),
+        judul: document.getElementById('prodJudul').value.trim(),
+        kategori: document.getElementById('prodKategori').value.trim(),
+        deskripsi: document.getElementById('prodDeskripsi').value.trim(),
+        urlGambar: document.getElementById('prodGambar').value.trim(),
+        urlAffiliate: document.getElementById('prodAffiliate').value.trim()
+      };
+      btn.disabled = true;
+      btn.textContent = 'Menyimpan...';
+      try {
+        const res = await apiAdminSave(state.adminToken, payload);
+        if (res.unauthorized) {
+          showToast(res.message || 'Sesi berakhir.', 'error');
+          if (state.adminToken !== 'LOCAL-ADMIN-TOKEN') adminDoLogout();
+          return;
+        }
+        if (res.success) {
+          showToast(res.message || 'Produk disimpan.', 'success');
+          resetAdminForm();
+          await fetchAdminProducts();
+          state.categoriesLoaded = false;
+          loadProducts(true);
+        } else {
+          showToast(res.message || 'Gagal menyimpan produk.', 'error');
+        }
+      } catch (err) {
+        showToast('Error: ' + err.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = payload.id ? 'Perbarui Produk' : 'Simpan Produk';
+      }
+    }
+
+    async function deleteAdminProduct(id) {
+      try {
+        const res = await apiAdminDelete(state.adminToken, id);
+        if (res.unauthorized) {
+          showToast(res.message || 'Sesi berakhir.', 'error');
+          if (state.adminToken !== 'LOCAL-ADMIN-TOKEN') adminDoLogout();
+          return;
+        }
+        if (res.success) {
+          showToast(res.message || 'Produk dihapus.', 'success');
+          if (document.getElementById('prodId').value === id) resetAdminForm();
+          state.confirmDeleteId = null;
+          await fetchAdminProducts();
+          state.categoriesLoaded = false;
+          loadProducts(true);
+        } else {
+          showToast(res.message || 'Gagal menghapus produk.', 'error');
+        }
+      } catch (err) {
+        showToast('Error: ' + err.message, 'error');
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (!document.getElementById('adminModal').classList.contains('hidden')) closeAdminPanel();
+        else if (!document.getElementById('loginModal').classList.contains('hidden')) closeLoginModal();
+        else if (!document.getElementById('iosGuideModal').classList.contains('hidden')) closeIOSGuide();
+      }
+    });
+
+    function syncSheetIfConnected() {
+      if (document.visibilityState === 'visible' && getConnectionMode() !== 'local') {
+        state.categoriesLoaded = false;
+        loadProducts(true);
+      }
+    }
+    setInterval(syncSheetIfConnected, 60000);
+    document.addEventListener('visibilitychange', syncSheetIfConnected);
+
+    document.getElementById('yearNow').textContent = new Date().getFullYear();
+    initBanner();
+    updateOfflineUI();
+    loadProducts(true);
+  </script>
+</body>
 </html>
