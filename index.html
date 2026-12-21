@@ -1226,7 +1226,7 @@
           <div class="admin-card-head">
             <div>
               <h3 class="admin-card-title">Pengaturan Tautan Web App</h3>
-              <p class="admin-card-sub">Kosongkan untuk tetap memakai penyimpanan lokal offline, atau tempel URL Google Apps Script untuk sinkronisasi ke Sheet.</p>
+              <p class="admin-card-sub">Agar otomatis tampil di semua HP/PC tanpa input manual, tanam URL di baris <span class="font-mono">EMBEDDED_WEBAPP_URL</span> pada bagian atas <span class="font-mono">&lt;script&gt;</span> di <span class="font-mono">index.html</span>.</p>
             </div>
             <span id="connectionStatusLabel" class="status-tag status-local">Mode Penyimpanan Lokal</span>
           </div>
@@ -1242,6 +1242,7 @@
                 <span id="testConnText">Tes Koneksi</span>
               </button>
               <button type="button" class="neu-btn sm-btn" onclick="copyWebAppUrl()">Salin</button>
+              <button type="button" class="neu-btn sm-btn" title="Salin baris EMBEDDED_WEBAPP_URL untuk ditempel ke index.html" onclick="copyEmbeddedSnippet()">Salin Kode</button>
               <button type="button" class="neu-btn sm-btn sm-btn-danger" onclick="clearWebAppUrlSetting()">Reset</button>
             </div>
           </div>
@@ -1350,6 +1351,19 @@
   </div>
 
   <script>
+    /* =====================================================================
+     * KONFIGURASI UTAMA — TANAM URL WEB APP GOOGLE APPS SCRIPT DI SINI
+     * ---------------------------------------------------------------------
+     * Tempel URL Web App Anda (berakhiran /exec) di antara tanda kutip
+     * di bawah ini, lalu simpan & upload ulang ke GitHub Pages.
+     * Semua HP / PC yang membuka halaman akan langsung menampilkan produk
+     * dari Google Sheet tanpa perlu mengisi URL secara manual.
+     *
+     * Contoh:
+     * const EMBEDDED_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycb.../exec';
+     * ===================================================================== */
+    const EMBEDDED_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbwGVU448j97sCS9pdGWTTwI4iALLGxLYi1eoIzheSDvT8jLu-2G-xItEYqvVk9c5zr-sw/exec';
+
     /* =====================================================================
      * ASET SVG INLINE MANDIRI (100% OFFLINE TANPA LINK EKSTERNAL)
      * ===================================================================== */
@@ -1749,8 +1763,27 @@ function doPost(e) {
       return typeof google !== 'undefined' && google.script && google.script.run;
     }
 
-    function getSavedWebAppUrl() {
+    const LOCAL_MODE_OVERRIDE = '__LOCAL_OVERRIDE__';
+
+    function getEmbeddedWebAppUrl() {
+      const s = String(EMBEDDED_WEBAPP_URL || '').trim();
+      return s.startsWith('https://') ? s : '';
+    }
+
+    function getStoredWebAppOverride() {
       try { return (localStorage.getItem(STORAGE_WEBAPP_URL) || '').trim(); } catch (e) { return ''; }
+    }
+
+    function getSavedWebAppUrl() {
+      const stored = getStoredWebAppOverride();
+      if (stored === LOCAL_MODE_OVERRIDE) return '';
+      if (stored) return stored;
+      return getEmbeddedWebAppUrl();
+    }
+
+    function isUsingEmbeddedUrl() {
+      const stored = getStoredWebAppOverride();
+      return stored === '' && Boolean(getEmbeddedWebAppUrl());
     }
 
     function getConnectionMode() {
@@ -2311,7 +2344,10 @@ function doPost(e) {
     }
 
     function resetUrlFromLogin() {
-      try { localStorage.removeItem(STORAGE_WEBAPP_URL); } catch (e) {}
+      try {
+        if (getEmbeddedWebAppUrl()) localStorage.setItem(STORAGE_WEBAPP_URL, LOCAL_MODE_OVERRIDE);
+        else localStorage.removeItem(STORAGE_WEBAPP_URL);
+      } catch (e) {}
       document.getElementById('loginErrorBox').classList.add('hidden');
       document.getElementById('loginRecoveryActions').classList.add('hidden');
       document.getElementById('loginBackToLocalBtn').classList.add('hidden');
@@ -2319,7 +2355,7 @@ function doPost(e) {
       state.dataSource = 'local';
       state.categoriesLoaded = false;
       loadProducts(true);
-      showToast('URL Web App direset ke Mode Lokal.', 'default');
+      showToast('URL Web App direset ke Mode Lokal di perangkat ini.', 'default');
     }
 
     function openAdminPanel() {
@@ -2348,8 +2384,11 @@ function doPost(e) {
       if (mode === 'gas') {
         label.textContent = 'Terhubung ke Apps Script';
         label.className = 'status-tag status-gas';
+      } else if (mode === 'webapp' && isUsingEmbeddedUrl()) {
+        label.textContent = 'URL Ditanam di Kode HTML';
+        label.className = 'status-tag status-gas';
       } else if (mode === 'webapp') {
-        label.textContent = 'URL Web App Tersimpan';
+        label.textContent = 'URL Web App Tersimpan (Perangkat Ini)';
         label.className = 'status-tag status-webapp';
       } else {
         label.textContent = 'Mode Penyimpanan Lokal';
@@ -2363,26 +2402,52 @@ function doPost(e) {
         showToast('URL Web App harus diawali dengan https://', 'error');
         return;
       }
+      const embedded = getEmbeddedWebAppUrl();
       try {
-        if (url) localStorage.setItem(STORAGE_WEBAPP_URL, url);
-        else localStorage.removeItem(STORAGE_WEBAPP_URL);
+        if (!url) {
+          if (embedded) localStorage.setItem(STORAGE_WEBAPP_URL, LOCAL_MODE_OVERRIDE);
+          else localStorage.removeItem(STORAGE_WEBAPP_URL);
+        } else if (url === embedded) {
+          localStorage.removeItem(STORAGE_WEBAPP_URL);
+        } else {
+          localStorage.setItem(STORAGE_WEBAPP_URL, url);
+        }
       } catch (e) {}
       document.getElementById('connectionInfoText').classList.add('hidden');
       updateConnectionUI();
       state.categoriesLoaded = false;
       loadProducts(true);
-      showToast(url ? 'URL Web App disimpan. Klik Tes Koneksi untuk memastikan terhubung.' : 'URL Web App dikosongkan.', url ? 'success' : 'default');
+      showToast(
+        url
+          ? 'URL Web App disimpan di perangkat ini. Klik "Salin Kode" lalu tempel ke EMBEDDED_WEBAPP_URL di index.html agar aktif di semua HP/PC.'
+          : 'URL Web App dikosongkan (Mode Lokal di perangkat ini).',
+        url ? 'success' : 'default'
+      );
       fetchAdminProducts();
     }
 
     function clearWebAppUrlSetting() {
-      try { localStorage.removeItem(STORAGE_WEBAPP_URL); } catch (e) {}
-      document.getElementById('webAppUrlInput').value = '';
+      const embedded = getEmbeddedWebAppUrl();
+      const stored = getStoredWebAppOverride();
+      try {
+        if (stored && stored !== LOCAL_MODE_OVERRIDE && embedded) {
+          localStorage.removeItem(STORAGE_WEBAPP_URL);
+        } else if (embedded) {
+          localStorage.setItem(STORAGE_WEBAPP_URL, LOCAL_MODE_OVERRIDE);
+        } else {
+          localStorage.removeItem(STORAGE_WEBAPP_URL);
+        }
+      } catch (e) {}
       document.getElementById('connectionInfoText').classList.add('hidden');
       updateConnectionUI();
       state.categoriesLoaded = false;
       loadProducts(true);
-      showToast('Pengaturan URL Web App direset ke mode lokal.', 'default');
+      showToast(
+        getConnectionMode() === 'webapp'
+          ? 'Kembali memakai URL yang ditanam di kode HTML.'
+          : 'Pengaturan URL Web App direset ke mode lokal.',
+        'default'
+      );
       fetchAdminProducts();
     }
 
@@ -2422,6 +2487,15 @@ function doPost(e) {
       if (!url) return showToast('Belum ada URL Web App untuk disalin.', 'error');
       const ok = await copyTextSafe(url);
       showToast(ok ? 'URL Web App disalin ke clipboard.' : 'Gagal menyalin URL.', ok ? 'success' : 'error');
+    }
+
+    async function copyEmbeddedSnippet() {
+      const url = document.getElementById('webAppUrlInput').value.trim() || getSavedWebAppUrl();
+      if (!url) return showToast('Masukkan URL Web App terlebih dahulu.', 'error');
+      if (!url.startsWith('https://')) return showToast('URL Web App harus diawali dengan https://', 'error');
+      const snippet = `const EMBEDDED_WEBAPP_URL = '${url.replace(/['\\\\]/g, '')}';`;
+      const ok = await copyTextSafe(snippet);
+      showToast(ok ? 'Baris EMBEDDED_WEBAPP_URL disalin! Tempel ke index.html.' : 'Gagal menyalin kode.', ok ? 'success' : 'error');
     }
 
     function toggleGasGuide() { document.getElementById('gasGuideBox').classList.toggle('hidden'); }
