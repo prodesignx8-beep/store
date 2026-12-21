@@ -423,10 +423,16 @@
       -webkit-box-orient: vertical;
       overflow: hidden;
     }
-    .card-cta {
+    .card-actions {
       margin-top: auto;
-      width: 100%;
-      padding: 10px 16px;
+      display: flex;
+      align-items: stretch;
+      gap: 10px;
+    }
+    .card-cta {
+      flex: 1;
+      min-width: 0;
+      padding: 10px 14px;
       border-radius: 12px;
       font-size: 13px;
       font-weight: 600;
@@ -435,7 +441,24 @@
       justify-content: center;
       gap: 8px;
       white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
+    .card-cta span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .share-card-btn {
+      width: 44px;
+      min-height: 44px;
+      flex-shrink: 0;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+    }
+    .share-card-btn:hover { color: var(--accent); }
 
     /* Skeleton */
     .skel-box {
@@ -784,6 +807,104 @@
       .col-span-7 { grid-column: span 7; }
     }
 
+    /* Share Modal */
+    .share-modal-card { max-width: 420px; }
+    .share-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .share-toggle-btn {
+      min-height: 40px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+    .share-toggle-btn.active { color: var(--accent); }
+    .share-url-row {
+      display: flex;
+      align-items: stretch;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .share-url-input {
+      flex: 1;
+      min-width: 0;
+      border: 0;
+      outline: none;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 12px;
+      color: var(--text-main);
+    }
+    .share-copy-btn {
+      flex-shrink: 0;
+      min-height: 40px;
+      padding: 0 14px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    .share-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .share-option-btn {
+      min-height: 46px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-main);
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .share-option-btn.wa svg { color: #16a34a; }
+    .share-option-btn.fb svg { color: #1d4ed8; }
+    .share-option-btn.ig svg { color: #c026d3; }
+    .share-option-btn.copy svg { color: var(--accent); }
+    .share-native-btn {
+      width: 100%;
+      min-height: 44px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .share-note {
+      font-size: 11px;
+      line-height: 1.5;
+      color: var(--text-muted);
+      padding-top: 10px;
+      border-top: 1px solid var(--border-soft);
+    }
+    .share-warn {
+      font-size: 11px;
+      line-height: 1.5;
+      color: #b45309;
+      margin-bottom: 12px;
+      padding: 8px 12px;
+      border-radius: 10px;
+    }
     @media (prefers-reduced-motion: reduce) {
       .product-card { animation: none; opacity: 1; }
       .product-card, .neu-btn, .neu-btn-accent, .card-img, .banner-img { transition: none; }
@@ -811,6 +932,13 @@
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
           </svg>
           <span>Install</span>
+        </button>
+
+        <button type="button" onclick="openCatalogShare()" title="Bagikan Katalog" aria-label="Bagikan Katalog" class="neu-btn header-btn accent-icon">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"></path>
+          </svg>
+          <span class="header-btn-label">Bagikan</span>
         </button>
 
         <button type="button" onclick="openAdminOrLogin()" title="Panel Admin" class="neu-btn header-btn">
@@ -941,6 +1069,81 @@
         <li>Gulir ke bawah lalu pilih <strong style="color:var(--text-main)">Add to Home Screen</strong>.</li>
       </ol>
       <button type="button" class="neu-btn-accent btn-block" onclick="closeIOSGuide()">Mengerti</button>
+    </div>
+  </div>
+
+  <!-- MODAL BAGIKAN -->
+  <div id="shareModal" class="hidden modal-backdrop" onclick="closeShareModal()">
+    <div class="modal-card share-modal-card neu-raised" role="dialog" aria-modal="true" aria-labelledby="shareTitle" onclick="event.stopPropagation()">
+      <div class="modal-head">
+        <div style="min-width:0">
+          <h2 id="shareTitle" class="modal-title" style="font-size:16px">Bagikan Katalog</h2>
+          <p id="shareSubtitle" class="modal-subtitle" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Kurasi Produk Shopee</p>
+        </div>
+        <button type="button" class="neu-btn icon-close-btn" aria-label="Tutup modal bagikan" onclick="closeShareModal()">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+      </div>
+
+      <div id="shareTargetToggle" class="hidden share-toggle" role="group" aria-label="Pilih tautan yang dibagikan">
+        <button id="shareTargetAffiliateBtn" type="button" class="share-toggle-btn neu-inset-sm active" onclick="setShareTarget('affiliate')">Link Shopee</button>
+        <button id="shareTargetCatalogBtn" type="button" class="share-toggle-btn neu-btn" onclick="setShareTarget('catalog')">Link Katalog</button>
+      </div>
+
+      <p id="shareLocalWarn" class="hidden share-warn neu-inset-sm">
+        Halaman sedang dibuka dari file lokal. Upload ke GitHub Pages / hosting HTTPS agar link katalog bisa dibuka orang lain dan dibagikan ke Facebook.
+      </p>
+
+      <div class="share-url-row">
+        <input id="shareUrlInput" type="text" readonly aria-label="Tautan yang akan dibagikan" class="share-url-input neu-inset-sm font-mono" onclick="this.select()" />
+        <button type="button" class="neu-btn share-copy-btn" onclick="copyShareLink()">
+          <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+          <span>Salin</span>
+        </button>
+      </div>
+
+      <div class="share-grid">
+        <a id="shareWaLink" href="https://wa.me/" target="_blank" rel="noopener noreferrer" class="neu-btn share-option-btn wa" onclick="return handleExternalShareClick(event, 'wa')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38c1.45.79 3.08 1.21 4.79 1.21 5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2zm5.82 14.01c-.24.68-1.42 1.3-1.95 1.38-.5.07-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.18-4.94-4.37-.14-.19-1.18-1.57-1.18-2.99 0-1.42.75-2.12 1.01-2.41.27-.29.58-.36.77-.36.19 0 .39 0 .56.01.18.01.42-.07.66.5.24.58.82 2 .89 2.15.07.14.12.31.02.5-.1.19-.14.31-.29.48-.14.17-.3.38-.43.51-.14.14-.29.3-.13.58.17.29.75 1.24 1.61 2 1.11.99 2.04 1.29 2.33 1.44.29.14.46.12.63-.07.17-.19.72-.84.91-1.13.19-.29.39-.24.65-.14.27.1 1.69.8 1.98.94.29.14.48.22.55.34.07.12.07.7-.17 1.38z"/>
+          </svg>
+          <span>WhatsApp</span>
+        </a>
+
+        <a id="shareFbLink" href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer" class="neu-btn share-option-btn fb" onclick="return handleExternalShareClick(event, 'fb')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M22 12c0-5.52-4.48-10-10-10S2 6.48 2 12c0 4.99 3.66 9.12 8.44 9.88v-6.99H7.9V12h2.54V9.8c0-2.51 1.49-3.89 3.78-3.89 1.09 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56V12h2.77l-.44 2.89h-2.33v6.99C18.34 21.12 22 16.99 22 12z"/>
+          </svg>
+          <span>Facebook</span>
+        </a>
+
+        <a id="shareIgLink" href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer" class="neu-btn share-option-btn ig" onclick="handleInstagramShare()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+            <path d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37z"></path>
+            <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+          </svg>
+          <span>Instagram</span>
+        </a>
+
+        <button type="button" class="neu-btn share-option-btn copy" onclick="copyShareCaption()">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+          </svg>
+          <span>Salin Caption</span>
+        </button>
+      </div>
+
+      <button id="shareNativeBtn" type="button" class="hidden neu-btn-accent share-native-btn" onclick="handleNativeShare()">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"></path>
+        </svg>
+        <span>Bagikan lewat Aplikasi Lain</span>
+      </button>
+
+      <p class="share-note">
+        Untuk Instagram, caption &amp; link otomatis disalin saat tombol ditekan karena Instagram tidak mendukung pengisian tautan otomatis dari web. Tinggal tempel di Story, Bio, atau DM.
+      </p>
     </div>
   </div>
 
@@ -1482,6 +1685,9 @@ function doPost(e) {
       searchTimer: null,
       dataSource: 'local',
       productsCount: 0,
+      publicItems: [],
+      shareContext: null,
+      shareTarget: 'affiliate',
       adminToken: null,
       adminItems: [],
       confirmDeleteId: null,
@@ -1858,7 +2064,7 @@ function doPost(e) {
       `).join('');
     }
 
-    function createCardHTML(item, idx) {
+    function createCardHTML(item, idx, shareIdx) {
       const delay = (idx % 6) * 50;
       const safeTitle = escapeHtml(item.judul);
       const safeDesc = escapeHtml(item.deskripsi || 'Produk pilihan dengan kualitas terjamin.');
@@ -1876,12 +2082,19 @@ function doPost(e) {
             <p class="card-category">${safeKat}</p>
             <h3 class="card-title">${safeTitle}</h3>
             <p class="card-desc">${safeDesc}</p>
-            <a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer sponsored" class="neu-btn-accent card-cta">
-              <span>Cek Harga / Beli di Shopee</span>
-              <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
-              </svg>
-            </a>
+            <div class="card-actions">
+              <a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer sponsored" class="neu-btn-accent card-cta">
+                <span>Cek Harga / Beli di Shopee</span>
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="flex-shrink:0">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
+                </svg>
+              </a>
+              <button type="button" class="neu-btn share-card-btn" title="Bagikan produk ini" aria-label="Bagikan ${safeTitle}" data-share-idx="${shareIdx}" onclick="openProductShare(Number(this.dataset.shareIdx))">
+                <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"></path>
+                </svg>
+              </button>
+            </div>
           </div>
         </article>
       `;
@@ -1949,6 +2162,7 @@ function doPost(e) {
       if (reset) {
         state.page = 1;
         state.productsCount = 0;
+        state.publicItems = [];
         renderSkeletons(state.limit);
         empty.classList.add('hidden');
         statusBar.classList.add('hidden');
@@ -1988,7 +2202,9 @@ function doPost(e) {
           return;
         }
 
-        grid.insertAdjacentHTML('beforeend', res.items.map((item, idx) => createCardHTML(item, idx)).join(''));
+        const baseIdx = state.publicItems.length;
+        state.publicItems.push(...res.items);
+        grid.insertAdjacentHTML('beforeend', res.items.map((item, idx) => createCardHTML(item, idx, baseIdx + idx)).join(''));
         state.productsCount += res.items.length;
         state.hasMore = Boolean(res.hasMore);
         loadMoreWrap.classList.toggle('hidden', !state.hasMore);
@@ -2387,9 +2603,168 @@ function doPost(e) {
       }
     }
 
+    /* =====================================================================
+     * FITUR BAGIKAN (SALIN LINK, WHATSAPP, FACEBOOK, INSTAGRAM, WEB SHARE)
+     * ===================================================================== */
+    function getHttpBaseUrl() {
+      const proto = window.location.protocol;
+      if (proto === 'http:' || proto === 'https:') {
+        return window.location.origin + window.location.pathname;
+      }
+      return '';
+    }
+
+    function isHttpUrl(url) {
+      const s = String(url || '').trim();
+      return s.startsWith('https://') || s.startsWith('http://');
+    }
+
+    function getActiveSharePayload() {
+      const ctx = state.shareContext;
+      if (!ctx) {
+        return { title: 'Katalog Pilihan', text: 'Lihat kurasi produk pilihan Shopee terbaik di sini:', url: '' };
+      }
+      if (ctx.type === 'product') {
+        const affUrl = sanitizeExternalUrl(ctx.item.urlAffiliate);
+        const base = getHttpBaseUrl();
+        const catUrl = base ? base + '?q=' + encodeURIComponent(ctx.item.judul || '') : '';
+        const chosenUrl = state.shareTarget === 'catalog' && catUrl
+          ? catUrl
+          : (affUrl !== '#' ? affUrl : catUrl);
+        const shortDesc = String(ctx.item.deskripsi || '').trim().slice(0, 140);
+        const lines = [ctx.item.judul || 'Produk Pilihan'];
+        if (shortDesc) lines.push(shortDesc);
+        return {
+          title: ctx.item.judul || 'Produk Pilihan',
+          text: lines.join(' — '),
+          url: chosenUrl || ''
+        };
+      }
+      const base = getHttpBaseUrl();
+      const url = base || window.location.href;
+      return {
+        title: 'Katalog Pilihan | Kurasi Produk Shopee',
+        text: 'Cek kurasi produk pilihan Shopee lengkap di Katalog Pilihan:',
+        url
+      };
+    }
+
+    function updateShareModalUI() {
+      const ctx = state.shareContext;
+      const payload = getActiveSharePayload();
+      const hasValidHttp = isHttpUrl(payload.url);
+
+      document.getElementById('shareTitle').textContent = ctx && ctx.type === 'product' ? 'Bagikan Produk' : 'Bagikan Katalog';
+      document.getElementById('shareSubtitle').textContent = payload.title;
+
+      const toggleEl = document.getElementById('shareTargetToggle');
+      const affUrl = ctx && ctx.type === 'product' ? sanitizeExternalUrl(ctx.item.urlAffiliate) : '#';
+      const canToggle = Boolean(ctx && ctx.type === 'product' && affUrl !== '#' && getHttpBaseUrl());
+      toggleEl.classList.toggle('hidden', !canToggle);
+      if (canToggle) {
+        const isAff = state.shareTarget === 'affiliate';
+        document.getElementById('shareTargetAffiliateBtn').className = 'share-toggle-btn ' + (isAff ? 'neu-inset-sm active' : 'neu-btn');
+        document.getElementById('shareTargetCatalogBtn').className = 'share-toggle-btn ' + (!isAff ? 'neu-inset-sm active' : 'neu-btn');
+      }
+
+      document.getElementById('shareLocalWarn').classList.toggle('hidden', hasValidHttp);
+      document.getElementById('shareUrlInput').value = payload.url || 'Belum ada link HTTPS';
+
+      const fullText = payload.url ? payload.text + '\n' + payload.url : payload.text;
+      document.getElementById('shareWaLink').href = 'https://wa.me/?text=' + encodeURIComponent(fullText);
+
+      const fbLink = document.getElementById('shareFbLink');
+      fbLink.href = hasValidHttp
+        ? 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(payload.url) + '&quote=' + encodeURIComponent(payload.text)
+        : 'https://www.facebook.com/';
+
+      document.getElementById('shareNativeBtn').classList.toggle('hidden', typeof navigator.share !== 'function');
+    }
+
+    function openCatalogShare() {
+      state.shareContext = { type: 'catalog' };
+      state.shareTarget = 'catalog';
+      updateShareModalUI();
+      document.getElementById('shareModal').classList.remove('hidden');
+    }
+
+    function openProductShare(idx) {
+      const item = state.publicItems[idx];
+      if (!item) return;
+      state.shareContext = { type: 'product', item };
+      const affUrl = sanitizeExternalUrl(item.urlAffiliate);
+      state.shareTarget = affUrl !== '#' ? 'affiliate' : 'catalog';
+      updateShareModalUI();
+      document.getElementById('shareModal').classList.remove('hidden');
+    }
+
+    function setShareTarget(target) {
+      state.shareTarget = target;
+      updateShareModalUI();
+    }
+
+    function closeShareModal() {
+      document.getElementById('shareModal').classList.add('hidden');
+    }
+
+    async function copyShareLink() {
+      const payload = getActiveSharePayload();
+      if (!payload.url) {
+        showToast('Belum ada tautan yang bisa disalin.', 'error');
+        return;
+      }
+      const ok = await copyTextSafe(payload.url);
+      showToast(ok ? 'Link berhasil disalin!' : 'Gagal menyalin link.', ok ? 'success' : 'error');
+    }
+
+    async function copyShareCaption() {
+      const payload = getActiveSharePayload();
+      const caption = payload.url ? payload.text + '\n' + payload.url : payload.text;
+      const ok = await copyTextSafe(caption);
+      showToast(ok ? 'Caption & link disalin!' : 'Gagal menyalin caption.', ok ? 'success' : 'error');
+    }
+
+    function handleExternalShareClick(event, platform) {
+      const payload = getActiveSharePayload();
+      if (platform === 'fb' && !isHttpUrl(payload.url)) {
+        event.preventDefault();
+        copyShareCaption();
+        showToast('Facebook butuh link HTTPS. Caption disalin — upload ke GitHub Pages untuk share langsung.', 'default');
+        return false;
+      }
+      return true;
+    }
+
+    async function handleInstagramShare() {
+      const payload = getActiveSharePayload();
+      const caption = payload.url ? payload.text + '\n' + payload.url : payload.text;
+      const ok = await copyTextSafe(caption);
+      showToast(
+        ok
+          ? 'Caption & link disalin! Tempel di Story, Bio, atau DM Instagram.'
+          : 'Instagram dibuka. Silakan salin link dari kotak di atas.',
+        ok ? 'success' : 'default'
+      );
+    }
+
+    async function handleNativeShare() {
+      if (typeof navigator.share !== 'function') return;
+      const payload = getActiveSharePayload();
+      try {
+        const shareData = { title: payload.title, text: payload.text };
+        if (isHttpUrl(payload.url)) shareData.url = payload.url;
+        await navigator.share(shareData);
+      } catch (err) {
+        if (err && err.name !== 'AbortError') {
+          showToast('Gagal membuka menu bagikan.', 'error');
+        }
+      }
+    }
+
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
-        if (!document.getElementById('adminModal').classList.contains('hidden')) closeAdminPanel();
+        if (!document.getElementById('shareModal').classList.contains('hidden')) closeShareModal();
+        else if (!document.getElementById('adminModal').classList.contains('hidden')) closeAdminPanel();
         else if (!document.getElementById('loginModal').classList.contains('hidden')) closeLoginModal();
         else if (!document.getElementById('iosGuideModal').classList.contains('hidden')) closeIOSGuide();
       }
@@ -2403,6 +2778,16 @@ function doPost(e) {
     }
     setInterval(syncSheetIfConnected, 60000);
     document.addEventListener('visibilitychange', syncSheetIfConnected);
+
+    // Pre-fill pencarian dari tautan bagikan katalog (?q=...)
+    try {
+      const initialQuery = new URLSearchParams(window.location.search).get('q');
+      if (initialQuery && initialQuery.trim()) {
+        state.search = initialQuery.trim();
+        document.getElementById('searchInput').value = state.search;
+        document.getElementById('clearSearchBtn').classList.remove('hidden');
+      }
+    } catch (e) {}
 
     document.getElementById('yearNow').textContent = new Date().getFullYear();
     initBanner();
